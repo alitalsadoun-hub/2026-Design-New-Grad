@@ -39,7 +39,7 @@ const seen=()=>{const d=new Date();localStorage.setItem('scentro_welcome',JSON.s
  const before=await p.evaluate(()=>Object.values(cart).reduce((a,b)=>a+b,0));await p.click('.up >> nth=1 >> button');await p.waitForTimeout(400);
  A('adding from the panel puts the mist in the cart',await p.evaluate(()=>Object.values(cart).reduce((a,b)=>a+b,0))===before+1&&(await p.$('.upsell'))!==null);
  const foot=await p.innerText('#dfoot');A('a discount line shows in the summary',/Discount|−/.test(foot),foot);
- await p.click('#go');await p.waitForTimeout(300);await p.fill('input[name=n]','Upsell UI');await p.fill('input[name=p]','0798111199');await p.fill('textarea[name=a]','Test street 5, Amman');await p.click('#pl');await p.waitForTimeout(1200);
+ await p.click('#go');await p.waitForTimeout(300);await p.fill('input[name=n]','Upsell UI');await p.fill('input[name=p]','0798111199');await p.fill('input[name=z]','Abdoun');await p.fill('textarea[name=a]','Test street 5, Amman');await p.click('#pl');await p.waitForTimeout(1200);
  A('order with mists goes through',/SC-\d{5}/.test(await p.innerText('#dbody')));await c.close();
  // ---- room spray in the browser
  const c3=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});await c3.addInitScript(seen);const r=await c3.newPage();const rerr=[];r.on('pageerror',e=>rerr.push(e.message));

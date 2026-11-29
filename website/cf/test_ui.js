@@ -15,7 +15,7 @@ const {chromium}=require('playwright');const BASE=process.env.BASE||'http://loca
   await p.evaluate(ids=>{addCart(ids[0]);addCart(ids[1])},[lowP.id,normP.id]);await p.evaluate(()=>document.querySelector('#cartbtn').click());await p.waitForTimeout(400);
   A(label+': offer nudge in cart (2 Selective)',/\d/.test(await p.innerText('#dbody')));
   await p.click('#go');await p.waitForTimeout(300);
-  await p.fill('input[name=n]','UI Tester');await p.fill('input[name=p]','079'+(label.includes('AR')?'7777777':'6666666'));await p.fill('textarea[name=a]','Test street 1, Amman <b>x</b>');
+  await p.fill('input[name=n]','UI Tester');await p.fill('input[name=p]','079'+(label.includes('AR')?'7777777':'6666666'));await p.fill('input[name=z]','Abdoun');await p.fill('textarea[name=a]','Test street 1, Amman <b>x</b>');
   await p.click('#pl');await p.waitForTimeout(1200);
   const done=await p.innerText('#dbody');A(label+': confirmation shown with order number',/SC-\d{5}/.test(done),done.slice(0,120));
   const no=(done.match(/SC-\d{5}/)||[])[0];
@@ -65,7 +65,7 @@ const {chromium}=require('playwright');const BASE=process.env.BASE||'http://loca
  A('orders stats strip shown',/last 7 days/i.test(await p.innerText("#adbody")));
  await p.fill('#oq','nomatchxyz');await p.waitForTimeout(300);A('order search filters (no match)',/No orders match/.test(await p.innerText('#adbody')));await p.fill('#oq','UI Tester');await p.waitForTimeout(300);A('order search finds the order',/UI Tester/.test(await p.innerText('#adbody')));
  await p.locator('[data-cpd]').first().click();await p.waitForTimeout(300);const cb=await p.evaluate(()=>navigator.clipboard.readText());
- A('dashboard "Copy for delivery" puts only the delivery block on the clipboard',/^الاسم: UI Tester\nالهاتف: 07\d{8}\nالمنطقة: عمّان — Test street 1/.test(cb)&&/المبلغ شامل التوصيل: 53 دينار$/.test(cb)&&!/P102|J108/.test(cb),cb);
+ A('dashboard "Copy for delivery" puts only the delivery block on the clipboard',/^الاسم: UI Tester\nالهاتف: 07\d{8}\nالمنطقة: عمّان — Abdoun — Test street 1/.test(cb)&&/المبلغ شامل التوصيل: 53 دينار$/.test(cb)&&!/P102|J108/.test(cb),cb);
  await p.locator('[data-cpo]').first().click();await p.waitForTimeout(300);const cb2=await p.evaluate(()=>navigator.clipboard.readText());A('dashboard "Copy order" copies the full message (order + delivery block)',/الطلب:/.test(cb2)&&/لشركة التوصيل/.test(cb2)&&/× 1/.test(cb2),cb2);
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#csv')]);const csv=require('fs').readFileSync(await dl.path(),'utf8');A('Excel export has header + the order',/"Order","Date","Status"/.test(csv)&&/UI Tester/.test(csv));
  const [pop]=await Promise.all([c.waitForEvent('page'),p.locator('[data-pr]').first().click()]);await pop.waitForLoadState();A('print slip opens with total to collect',/Total to collect/.test(await pop.innerText('body')));await pop.close();

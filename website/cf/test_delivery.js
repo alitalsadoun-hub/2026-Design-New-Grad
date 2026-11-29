@@ -45,13 +45,18 @@ const seen=()=>{const d=new Date();localStorage.setItem('scentro_welcome',JSON.s
   A(label+': outside Amman + 2 perfumes -> delivery 3 and the nudge is gone',/(3|٣)/.test(await del())&&!(await p.evaluate(()=>/(perfume|عطر)/i.test([...document.querySelectorAll('.nudge')].map(n=>n.innerText).join(' ')&&1?[...document.querySelectorAll('.nudge')].filter(n=>/drops|ينزل/.test(n.innerText)).map(n=>n.innerText).join(' '):''))),await del());
   await p.evaluate(a=>{cart={};cart[a]=1;saveCart();updateCount();renderDrawer()},n1);await p.waitForTimeout(300);
   await p.click('#go');await p.waitForTimeout(300);
-  A(label+': details step: outside Amman asks to choose the governorate (no silent Amman)',await p.evaluate(()=>{const s=document.querySelector('select[name=g]');return s.value===''&&s.options[0].disabled}));
+  A(label+': outside Amman: governorate list has no Amman and nothing is preselected',await p.evaluate(()=>{const s=document.querySelector('select[name=g]');const v=[...s.options].map(o=>o.value);return s.value===''&&!v.includes('Amman')&&v.length===12&&!document.querySelector('input[name=z]')}));
   await p.fill('input[name=n]','Zone Tester');await p.fill('input[name=p]','0798'+(label.includes('AR')?'555':'444')+'333');await p.fill('textarea[name=a]','Test street 5');await p.click('#pl');await p.waitForTimeout(300);
-  A(label+': placing without a governorate is blocked with a message',await p.evaluate(()=>document.querySelector('#f4').classList.contains('err')));
-  await p.selectOption('select[name=g]','Zarqa');await p.waitForTimeout(300);A(label+': choosing Zarqa keeps delivery at 5',/(5|٥)/.test(await del()),await del());
-  await p.selectOption('select[name=g]','Amman');await p.waitForTimeout(300);A(label+': choosing Amman drops it to 3 live',/(3|٣)/.test(await del()),await del());
-  await p.selectOption('select[name=g]','Zarqa');await p.waitForTimeout(200);await p.click('#pl');await p.waitForTimeout(1200);
+  A(label+': placing without a governorate is blocked',await p.evaluate(()=>document.querySelector('#f4').classList.contains('err')));
+  await p.selectOption('select[name=g]','Zarqa');await p.waitForTimeout(200);A(label+': Zarqa keeps delivery at 5',/(5|٥)/.test(await del()),await del());await p.click('#pl');await p.waitForTimeout(1200);
   const done=await p.innerText('#dbody');A(label+': order placed',/SC-\d{5}/.test(done));
   const wa=decodeURIComponent((await p.getAttribute('.btn.wa2','href')).split('text=')[1]);A(label+': message says delivery 5 and the delivery block total includes it',/التوصيل: 5 دينار/.test(wa)&&/المنطقة: الزرقاء/.test(wa),wa);
+  {const p2=await c.newPage();await p2.goto(BASE+'/'+hash,{waitUntil:'networkidle'});await p2.waitForTimeout(400);
+   await p2.evaluate(([a])=>{setZone('amman');cart={};addCart(a)},[n1]);await p2.evaluate(()=>document.querySelector('#cartbtn').click());await p2.waitForTimeout(300);await p2.click('#go');await p2.waitForTimeout(300);
+   A(label+': Amman: no governorate list, an area-name box instead',await p2.evaluate(()=>!document.querySelector('select[name=g]')&&!!document.querySelector('input[name=z]')));
+   await p2.fill('input[name=n]','Amman Tester');await p2.fill('input[name=p]','0797'+(label.includes('AR')?'666':'777')+'222');await p2.fill('textarea[name=a]','Building 7, second floor');await p2.click('#pl');await p2.waitForTimeout(300);
+   A(label+': Amman: area name is required',await p2.evaluate(()=>document.querySelector('#f5').classList.contains('err')));
+   await p2.fill('input[name=z]','Abdoun');await p2.click('#pl');await p2.waitForTimeout(1200);
+   const wa2=decodeURIComponent((await p2.getAttribute('.btn.wa2','href')).split('text=')[1]);A(label+': Amman order: message has delivery 3 and the area',/التوصيل: 3 دينار/.test(wa2)&&/المنطقة: عمّان — Abdoun/.test(wa2),wa2)}
   A(label+': no JS errors',errs.length===0,errs.join('|'));await c.close()}
  console.log(fail?fail+' FAILED':'all passed');await b.close();process.exit(fail?1:0)})();
