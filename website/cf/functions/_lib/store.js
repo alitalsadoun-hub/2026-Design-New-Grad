@@ -17,7 +17,7 @@ export async function loadProductsReal(env, { all = false } = {}) {
   for (const r of rows) { if (!all && (r.hidden || r.stock <= 0)) continue; out[r.id] = { ...JSON.parse(r.data), id: r.id, price: r.price, was: r.was, stock: r.stock, hidden: !!r.hidden }; }
   return out;
 }
-export async function popupCfg(env) { const on = await getSetting(env, 'popup_on'), end = await getSetting(env, 'popup_end'); return { on: on !== '0', end: /^\d{4}-\d{2}-\d{2}$/.test(end || '') ? end : '2026-11-30' }; }
+export async function popupCfg(env) { const on = await getSetting(env, 'popup_on'), end = await getSetting(env, 'popup_end'); return { on: on !== '0', end: /^\d{4}-\d{2}-\d{2}$/.test(end || '') ? end : '2026-12-31' }; }
 export async function storePayload(env) {
   const rows = (await env.DB.prepare('SELECT id,data,price,was,stock,hidden,pos FROM products ORDER BY pos,id').all()).results;
   const hints = (await getSetting(env, 'show_low_stock')) === '1';
