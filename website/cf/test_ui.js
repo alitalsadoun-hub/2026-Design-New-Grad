@@ -57,8 +57,8 @@ const {chromium}=require('playwright');const BASE=process.env.BASE||'http://loca
  // ---- settings: delivery fee + announcement reach the storefront
  await p.click('.ad-top .tabs button[data-tab=settings]');await p.waitForTimeout(400);await p.fill('#sf4 [name=fee]','4');await p.fill('#sf4 [name=ae]','Eid hours test');await p.click('#sf4 button[type=submit]');await p.waitForTimeout(800);
  const sp=await c.newPage();await sp.goto(BASE+'/#en',{waitUntil:'networkidle'});await sp.waitForTimeout(600);
- A('storefront shows the custom top-bar message and the new fee',/Eid hours test/.test(await sp.innerText('#ann'))&&/Delivery 4 JOD/.test(await sp.innerText('#ann')),(await sp.innerText('#ann')));
- await sp.evaluate(id=>{addCart(id)},normP.id);await sp.evaluate(()=>document.querySelector('#cartbtn').click());await sp.waitForTimeout(300);A('cart total uses fee 4',/Delivery\s*\n?\s*4 JOD/.test(await sp.innerText('#dfoot')),(await sp.innerText('#dfoot')).replace(/\n/g,' | '));await sp.close();
+ A('storefront shows the custom top-bar message and the new fee',/Eid hours test/.test(await sp.innerText('#ann'))&&/Delivery from 4 JOD/.test(await sp.innerText('#ann')),(await sp.innerText('#ann')));
+ await sp.evaluate(id=>{addCart(id)},normP.id);await sp.evaluate(()=>document.querySelector('#cartbtn').click());await sp.waitForTimeout(300);A('cart total uses fee 4',/Delivery \(Amman\)\s*\n?\s*4 JOD/.test(await sp.innerText('#dfoot')),(await sp.innerText('#dfoot')).replace(/\n/g,' | '));await sp.close();
  await ad('settings','PUT',{deliveryFee:3,annEn:'',annAr:''});
  // ---- orders tab: search, CSV, print
  await p.click('.ad-top .tabs button[data-tab=orders]');await p.waitForTimeout(600);

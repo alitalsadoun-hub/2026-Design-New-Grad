@@ -4,6 +4,10 @@
 // so that perfumes with more pieces are listed first. Real quantities exist only on the server and in the password-protected dashboard.
 const DEFAULT_FEE = 3;
 export async function getSetting(env, k) { const r = await env.DB.prepare('SELECT v FROM settings WHERE k=?').bind(k).first(); return r ? r.v : null; }
+export async function deliveryCfg(env) {
+  const num = async (k, d, lo, hi) => { const v = parseFloat(await getSetting(env, k)); return isFinite(v) && v >= lo && v <= hi ? Math.round(v * 100) / 100 : d; };
+  return { amman: await num('delivery_fee', 3, 1, 50), out: await num('delivery_fee_out', 5, 1, 50), multi: await num('delivery_fee_multi', 3, 1, 50), multiMin: Math.round(await num('delivery_multi_min', 2, 2, 10)) };
+}
 export async function fee(env) { const v = parseFloat(await getSetting(env, 'delivery_fee')); return isFinite(v) && v >= 1 && v <= 50 ? Math.round(v * 100) / 100 : DEFAULT_FEE; }
 export async function loadRules(env) {
   return (await env.DB.prepare('SELECT id,data,uses FROM rules ORDER BY pos,id').all()).results.map(r => ({ ...JSON.parse(r.data), id: r.id, _uses: r.uses }));
@@ -29,5 +33,5 @@ export async function storePayload(env) {
   ordered.forEach((r, i) => { const p = { ...JSON.parse(r.data), id: r.id, price: r.price, was: r.was, r: i }; if (hints && r.stock <= 3) p.low = r.stock; products[r.id] = p; });
   // coupon codes are secrets: only automatic (code-less) active offers are public; a code is checked on the server (GET /api/coupon)
   const pub = (await loadRules(env)).filter(r => r.active && !r.code);
-  return { ok: true, products, rules: pub.map(publicRule), uses: usesMap(pub), deliveryFee: await fee(env), lowStock: hints, paused: (await getSetting(env, 'orders_paused')) === '1', wa: (await getSetting(env, 'wa_number')) || '', annEn: (await getSetting(env, 'ann_en')) || '', annAr: (await getSetting(env, 'ann_ar')) || '', popup: await popupCfg(env) };
+  return { ok: true, products, rules: pub.map(publicRule), uses: usesMap(pub), deliveryFee: await fee(env), delivery: await deliveryCfg(env), lowStock: hints, paused: (await getSetting(env, 'orders_paused')) === '1', wa: (await getSetting(env, 'wa_number')) || '', annEn: (await getSetting(env, 'ann_en')) || '', annAr: (await getSetting(env, 'ann_ar')) || '', popup: await popupCfg(env) };
 }
