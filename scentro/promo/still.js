@@ -40,9 +40,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  // STILL 1: niche + both upsell items, cart totals
  await f.evaluate(()=>{addCart('2');addCart('nmwyurr97');addCart('80');document.querySelector('#cartbtn').click()});await sleep(1200);
  await smooth(()=>{document.querySelector('#dbody').scrollTo({top:0})},300);
- await p.evaluate(()=>{document.getElementById('cap').style.fontSize='50px'});await setCap('عطر نيش بـ<b>٣٠ دينار</b><br>+ خصم <b>٥٠٪</b> على البودي ميست وسبراي الغرف');await shot('still_niche');
+ await p.evaluate(()=>{document.getElementById('cap').style.fontSize='50px'});await setCap('عطر <b>Niche</b> بـ<b>٣٠ دينار</b><br>+ خصم <b>٥٠٪</b> على البودي ميست وسبراي الغرف');await shot('still_niche');
  // STILL 2: 3 selective deal
  await f.evaluate(()=>{cart={};saveCart();updateCount();addCart('27');addCart('28');addCart('29');addCart('nmwyurr97');addCart('80');renderDrawer()});await sleep(900);
  await smooth(()=>{document.querySelector('#dbody').scrollTo({top:0})},300);
- await p.evaluate(()=>{document.getElementById('cap').style.fontSize='58px'});await setCap('٣ عطور سيلكتيف بـ<b>٥٠ دينار</b> — والثالث <b>مجاناً</b>');await shot('still_sel3');
+ await p.evaluate(()=>{document.getElementById('cap').style.fontSize='58px'});await setCap('٣ عطور <b>Selective</b> بـ<b>٥٠ دينار</b> — والثالث <b>مجاناً</b>');await shot('still_sel3');
  await b.close()})().catch(e=>{console.error(e);process.exit(1)});

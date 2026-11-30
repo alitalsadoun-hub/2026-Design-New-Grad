@@ -62,7 +62,7 @@ async function order(req, env, ctx) {
   if (name.length < 2) return bad('name');
   if (!/^7[789]\d{7}$/.test(ph)) return bad('phone');
   if (!gov) return bad('gov');
-  if (address.length < 5) return bad('address');
+  if (address.length < 2) return bad('address');
   const cartIn = b.cart && typeof b.cart === 'object' ? b.cart : {}, cart = {};
   for (const [pid, q] of Object.entries(cartIn)) { const n = Math.floor(+q); if (n > 0) cart[pid] = Math.min(n, 9); }
   if (!Object.keys(cart).length || Object.keys(cart).length > 30) return bad('cart');

@@ -54,7 +54,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await cap('والتوصيل داخل عمّان <b>٣ دنانير</b> فقط',1000);
   await tap('#go',{scroll:false,after:700});
   await cap('عبّي بياناتك والدفع <b>عند الاستلام</b>');
-  await type('input[name=n]','أحمد');await type('input[name=p]','0790000000');await type('input[name=z]','عبدون');await type('textarea[name=a]','شارع الرينبو، بناية ٧');
+  await type('input[name=n]','أحمد');await type('input[name=p]','0790000000');await type('input[name=z]',SCN==='niche'?'جبل عمان':'الجبيهة');if(SCN==='niche')await type('textarea[name=a]','شارع الرينبو، بناية ٧');
   await hide();await sleep(300);await tap('#pl',{scroll:false,after:300});await hide();
   await cap('تم! طلبك صار عنّا',1700)};
  const upsell=async()=>{await cap('خصم <b>٥٠٪</b> على البودي ميست وسبراي الغرف',300);
@@ -63,7 +63,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await tap('.upsell [data-up="80"]',{after:900});await hide();
   await smooth(()=>{document.querySelector('#dbody').scrollTo({top:99999,behavior:'smooth'})},900);await sleep(1500)};
  if(SCN==='niche'){
-  await cap('عطر نيش من سنترو بـ<b>٣٠ دينار</b> فقط',900);
+  await cap('عطر <b>Niche</b> من سنترو بـ<b>٣٠ دينار</b> فقط',900);
   await smooth(()=>{document.querySelector('.cats').scrollIntoView({behavior:'smooth',block:'center'})},900);
   await tap('.cat[data-col=niche]',{after:1500});
   await cap('اختار عطرك المفضّل واضغط <b>أضف للسلة</b>');
@@ -72,7 +72,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await upsell();await checkout();
  }
  if(SCN==='sel3'){
-  await cap('٣ عطور <b>سيلكتيف</b> بـ٥٠ دينار فقط',900);
+  await cap('٣ عطور <b>Selective</b> بـ<b>٥٠ دينار</b> فقط',900);
   await smooth(()=>{document.querySelector('.cats').scrollIntoView({behavior:'smooth',block:'center'})},900);
   await tap('.cat[data-col=selective]',{after:1500});
   await cap('اشترِ عطرين... والثالث <b>مجاناً</b>');
