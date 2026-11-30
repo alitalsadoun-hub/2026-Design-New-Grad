@@ -75,10 +75,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await cap('٣ عطور <b>Selective</b> بـ<b>٥٠ دينار</b> فقط',900);
   await smooth(()=>{document.querySelector('.cats').scrollIntoView({behavior:'smooth',block:'center'})},900);
   await tap('.cat[data-col=selective]',{after:1500});
+  await cap('تصفّح العطور واختر اللي يعجبك');
+  await smooth(()=>{document.querySelector('#best').scrollIntoView({behavior:'smooth',block:'start'})},700);
+  for(let k=0;k<4;k++){await smooth(()=>{window.scrollBy({top:430,behavior:'smooth'})},650)}
+  await smooth(()=>{document.querySelector('#best').scrollIntoView({behavior:'smooth',block:'start'})},1100);
   await cap('اشترِ عطرين... والثالث <b>مجاناً</b>');
   for(const i of [1,2,3])await tap(`#best article.card:nth-of-type(${i}) [data-add]`,{after:500});
   await tap('#cartbtn',{after:1000});
-  await cap('الثالث مجاناً — يظهر تلقائياً بالسلة',200);await hide();await smooth(()=>{document.querySelector('#dbody').scrollTo({top:0,behavior:'smooth'})},500);await sleep(1800);
+  await cap('الثالث مجاناً — يظهر تلقائياً بالسلة',0);await hide();await smooth(()=>{document.querySelector('#dbody').scrollTo({top:0,behavior:'smooth'})},400);await sleep(1300);
   await upsell();await checkout();
  }
  await hide();
