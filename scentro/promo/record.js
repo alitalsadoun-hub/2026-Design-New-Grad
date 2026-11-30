@@ -54,7 +54,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await cap('والتوصيل داخل عمّان <b>٣ دنانير</b> فقط',1000);
   await tap('#go',{scroll:false,after:700});
   await cap('عبّي بياناتك والدفع <b>عند الاستلام</b>');
-  await type('input[name=n]','أحمد');await type('input[name=p]','0790000000');await type('input[name=z]',SCN==='niche'?'جبل عمان':'الجبيهة');if(SCN==='niche')await type('textarea[name=a]','شارع الرينبو، بناية ٧');
+  await type('input[name=n]','أحمد');await type('input[name=p]','0790000000');await type('input[name=z]',SCN==='niche'?'جبل عمان':'الجبيهة');
   await hide();await sleep(300);await tap('#pl',{scroll:false,after:300});await hide();
   await cap('تم! طلبك صار عنّا',1700)};
  const upsell=async()=>{await cap('خصم <b>٥٠٪</b> على البودي ميست وسبراي الغرف',300);
@@ -66,8 +66,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await cap('عطر <b>Niche</b> من سنترو بـ<b>٣٠ دينار</b> فقط',900);
   await smooth(()=>{document.querySelector('.cats').scrollIntoView({behavior:'smooth',block:'center'})},900);
   await tap('.cat[data-col=niche]',{after:1500});
+  await cap('تصفّح عطور <b>Niche</b> واختر اللي يعجبك');
+  await smooth(()=>{document.querySelector('#best').scrollIntoView({behavior:'smooth',block:'start'})},700);
+  for(let k=0;k<3;k++){await smooth(()=>{window.scrollBy({top:430,behavior:'smooth'})},650)}
+  await smooth(()=>{document.querySelector('#best').scrollIntoView({behavior:'smooth',block:'start'})},1000);
   await cap('اختار عطرك المفضّل واضغط <b>أضف للسلة</b>');
-  await tap('#best article.card:nth-of-type(1) [data-add]',{after:700});
+  await tap('#best article.card:nth-of-type(3) [data-add]',{after:700});
   await tap('#cartbtn',{after:1000});
   await upsell();await checkout();
  }
