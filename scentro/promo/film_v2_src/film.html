@@ -1,0 +1,82 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0a09}
+body{font-family:Amiri,serif;color:#fff;position:relative}
+.sc{position:absolute;inset:0;opacity:0;overflow:hidden}
+.bgi{position:absolute;inset:-120px;background-size:cover;background-position:center;filter:blur(46px) brightness(.42) saturate(1.1)}
+.fg{position:absolute;left:40px;top:300px;width:1000px;height:1000px;border-radius:30px;background-size:cover;background-position:center;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%);pointer-events:none}
+.logo{position:absolute;top:150px;left:0;right:0;text-align:center;font:700 44px 'Cormorant Garamond',serif;letter-spacing:.4em;padding-left:.4em;color:#E6D3A0;opacity:.95}
+.logo:after{content:'';display:block;width:84px;height:2px;background:#C8A55B;margin:10px auto 0}
+.w{display:inline-block;opacity:0;margin:0 12px}
+.l1{position:absolute;left:0;right:0;top:1335px;text-align:center;font:700 92px/1.25 Amiri,serif}
+.l2{position:absolute;left:0;right:0;top:1440px;text-align:center;font:700 92px/1.25 Amiri,serif;color:#E2C27A}
+.num{position:absolute;left:0;right:0;top:720px;text-align:center;direction:ltr;font:700 420px/1 'Cormorant Garamond',serif;letter-spacing:.02em;color:#F4E2B2;text-shadow:0 6px 40px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.6);opacity:0}
+.sub{position:absolute;left:0;right:0;text-align:center;font:700 96px/1.2 Amiri,serif}
+.card{position:absolute;width:320px;height:600px;top:520px;border-radius:24px;background-size:auto 1100px;background-position:center;box-shadow:0 30px 70px rgba(0,0,0,.6);opacity:0}
+.price{position:absolute;left:0;right:0;top:1230px;text-align:center;font:700 210px/1 Amiri,serif;color:#E2C27A;opacity:0;text-shadow:0 10px 60px rgba(0,0,0,.6)}
+.price small{font-size:100px;color:#fff;margin-right:24px}
+.phone{position:absolute;left:220px;top:500px;width:640px;opacity:0}
+.end{background:radial-gradient(900px 800px at 50% 42%,#1d1810,#0a0a0a 72%)}
+.EL{position:absolute;left:0;right:0;top:700px;text-align:center;font:700 132px 'Cormorant Garamond',serif;color:#E6D3A0;padding-left:.3em}
+.ln{position:absolute;left:50%;top:880px;height:3px;background:#C8A55B;transform:translateX(-50%);width:0}
+.tg{position:absolute;left:0;right:0;top:960px;text-align:center;font:700 86px/1.3 Amiri,serif}
+.url{position:absolute;left:0;right:0;top:1180px;text-align:center;font:600 64px 'Cormorant Garamond',serif;letter-spacing:.16em;padding-left:.16em;color:#C8A55B;direction:ltr;opacity:0}
+</style></head><body>
+<!-- scene 1: three quick cuts -->
+<div class="sc" id="s1a"><div class="bgi" style="background-image:url(p27.jpg)"></div><div class="fg" style="background-image:url(p27.jpg)"></div><div class="vig"></div></div>
+<div class="sc" id="s1b"><div class="bgi" style="background-image:url(p42.jpg)"></div><div class="fg" style="background-image:url(p42.jpg)"></div><div class="vig"></div></div>
+<div class="sc" id="s1c"><div class="bgi" style="background-image:url(p47.jpg)"></div><div class="fg" style="background-image:url(p47.jpg)"></div><div class="vig"></div></div>
+<!-- scene 2: 100 ml -->
+<div class="sc" id="s2"><div class="bgi" style="background-image:url(p46.jpg)"></div><div class="fg" id="s2fg" style="background-image:url(p46.jpg);filter:brightness(.46)"></div><div class="num" id="num">100</div><div class="sub" id="s2sub" style="top:1340px"></div><div class="vig"></div></div>
+<!-- scene 3: three perfumes -->
+<div class="sc" id="s3"><div class="bgi" style="background-image:url(p41.jpg)"></div>
+ <div class="card" id="c1" style="left:40px;background-image:url(p50.jpg)"></div><div class="card" id="c2" style="left:380px;top:600px;background-image:url(p41.jpg)"></div><div class="card" id="c3" style="left:720px;background-image:url(p33.jpg)"></div>
+ <div class="sub" id="s3t" style="top:340px"></div><div class="price" id="price"><span style="font-family:'Cormorant Garamond',serif;font-size:250px">50</span><small>دينار</small></div><div class="vig"></div></div>
+<!-- scene 4: order -->
+<div class="sc" id="s4"><div class="bgi" style="background-image:url(p47.jpg)"></div><img class="phone" id="phone" src="phone.png">
+ <div class="sub" id="s4a" style="top:250px"></div><div class="sub" id="s4b" style="top:385px;font-size:62px;color:#E2C27A"></div><div class="vig"></div></div>
+<!-- scene 5: end -->
+<div class="sc end" id="s5"><div class="EL" id="EL">SCENTRO</div><div class="ln" id="ln"></div><div class="tg" id="tg"></div><div class="url" id="url">scentrojo.com</div></div>
+<div class="logo" id="logo">SCENTRO</div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-clamp(x),3);
+function words(el,list){el.innerHTML=list.map(([w,t],i)=>`<span class="w" data-t="${t}">${w}</span>`).join('')}
+words($('l1')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'l1',className:'l1'})),[['عطور',0.10],['مستوحاة',0.48]]);
+const L1=$('l1');
+const L2=document.body.appendChild(Object.assign(document.createElement('div'),{id:'l2',className:'l2'}));
+words(L2,[['من',1.08],['أحلى',1.34],['العطور',1.6],['العالمية',1.98]]);
+words($('s3t'),[['٣',4.68],['عطور',4.96]]);
+words($('s2sub'),[['مل',3.36],['لكل',3.62],['عطر',3.9]]);
+words($('s4a'),[['اطلبها',7.1],['من',7.48],['موقعنا',7.62]]);
+words($('s4b'),[['الدفع',8.32],['عند',8.92],['الاستلام',9.12]]);
+words($('tg'),[['العطر',10.82],['اللي',11.44],['ما',11.7],['بينتسى',11.84]]);
+function setW(root,t,hold=null){root.querySelectorAll('.w').forEach(s=>{const a=ease((t-(+s.dataset.t))/0.28);let o=a;if(hold!=null){o*=1-clamp((t-hold)/0.3)}s.style.opacity=o;s.style.transform=`translateY(${(1-a)*26}px)`})}
+function scene(el,t,a,b,fade=0.14){const o=Math.min(clamp((t-a)/fade),clamp((b-t)/fade));el.style.opacity=(t>=a&&t<b)?o:0;return (t-a)/(b-a)}
+function render(t){
+ // scene 1: quick punch-in cuts (hard cut, slow push)
+ for(const [id,a,b] of [['s1a',0,1.0],['s1b',1.0,1.95],['s1c',1.95,2.98]]){const el=$(id);const p=scene(el,t,a,b,0.001);if(p>=0&&p<1){el.querySelector('.fg').style.transform=`scale(${1.0+0.07*p})`}}
+ setW(L1,t,2.75);setW(L2,t,2.75);
+ // scene 2
+ let p=scene($('s2'),t,2.98,4.78,0.15);$('s2fg').style.transform=`scale(${1.0+0.05*clamp(p)})`;
+ const nt=ease((t-3.0)/0.5);$('num').style.opacity=nt*(1-clamp((t-4.6)/0.18));$('num').style.transform=`scale(${1.25-0.25*nt})`;
+ setW($('s2sub'),t,4.55);
+ setW($('s3t'),t,6.9);
+ // scene 3
+ scene($('s3'),t,4.78,7.08,0.15);
+ [['c1',4.80],['c2',5.02],['c3',5.24]].forEach(([id,t0])=>{const a=ease((t-t0)/0.45);const el=$(id);el.style.opacity=a*(1-clamp((t-6.9)/0.18));el.style.transform=`translateY(${(1-a)*80}px) scale(${0.92+0.08*a})`});
+ const pr=ease((t-5.52)/0.45);$('price').style.opacity=pr*(1-clamp((t-6.9)/0.18));$('price').style.transform=`scale(${1.18-0.18*pr})`;
+ // scene 4
+ p=scene($('s4'),t,7.08,10.02,0.15);const ph=ease((t-7.15)/0.7);$('phone').style.opacity=ph*(1-clamp((t-9.9)/0.12));$('phone').style.transform=`translateY(${(1-ph)*140+ (clamp(p)*-18)}px) scale(${1+0.02*clamp(p)})`;
+ setW($('s4a'),t,9.8);setW($('s4b'),t,9.8);
+ // scene 5
+ scene($('s5'),t,10.0,99,0.35);
+ const e=ease((t-10.1)/0.9);$('EL').style.opacity=e;$('EL').style.letterSpacing=(0.55-0.25*e)+'em';$('ln').style.width=(170*ease((t-10.5)/0.6))+'px';
+ setW($('tg'),t);$('url').style.opacity=ease((t-12.76)/0.5);
+ // logo top (scenes 1-4)
+ $('logo').style.opacity=(t<10.0)?0.95*clamp(t/0.4):0.95*(1-clamp((t-10.0)/0.2));
+}
+window.render=render;render(0);
+</script></body></html>
