@@ -34,7 +34,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const fr=p.frame({url:/scentrojo/});const F=async()=>{let f=p.frames().find(x=>/scentrojo\.com/.test(x.url()));while(!f){await sleep(200);f=p.frames().find(x=>/scentrojo\.com/.test(x.url()))}return f};
  console.log('frame found');const f=await F();await f.waitForLoadState('networkidle');console.log('loaded');await f.waitForSelector('.cat[data-col=niche]',{state:'attached'});await sleep(1500);
  // ---- screencast
- const cdp=await c.newCDPSession(p);const frames=[];cdp.on('Page.screencastFrame',e=>{frames.push({d:e.data,t:e.metadata.timestamp});cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{})});
+ const cdp=await c.newCDPSession(p);const frames=[];let firstWall=0;const EV=[];cdp.on('Page.screencastFrame',e=>{if(!firstWall)firstWall=Date.now();frames.push({d:e.data,t:e.metadata.timestamp});cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{})});
  await cdp.send('Page.startScreencast',{format:'jpeg',quality:94,maxWidth:1080,maxHeight:1920,everyNthFrame:1});
  const cap=async(h,hold=0)=>{console.log('cap',h.slice(0,20));await p.evaluate(h=>{const e=document.getElementById('cap');e.style.opacity=0;e.style.transform='translateY(10px)';setTimeout(()=>{e.innerHTML='<span>'+h+'</span>';e.style.opacity=1;e.style.transform='none'},300)},h);await sleep(450+hold)};
  const dot=async(x,y)=>{await p.evaluate(([x,y])=>{const t=document.getElementById('tap');t.style.left=x+'px';t.style.top=y+'px';t.style.opacity=1},[x,y]);await sleep(560)};
@@ -43,10 +43,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   if(scroll){const inV=await l.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>100&&r.bottom<innerHeight-130&&r.left>=0&&r.right<=innerWidth});if(!inV){await l.evaluate(e=>e.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}));await sleep(1200)}}
   let r=await rect(l);for(let i=0;i<30;i++){await sleep(150);const r2=await rect(l);if(Math.abs(r2.y-r.y)<0.5&&Math.abs(r2.x-r.x)<0.5){r=r2;break}r=r2}
   const X=PX+(r.x+r.w/2)*SC,Y=PY+(r.y+r.h/2)*SC;await dot(X,Y);
-  await p.evaluate(()=>document.getElementById('tap').classList.add('down'));await sleep(140);await p.mouse.click(X,Y);await p.evaluate(()=>document.getElementById('tap').classList.remove('down'));if(process.env.DBG){global.n=(global.n||0)+1;await sleep(300);await p.screenshot({path:`${OUT}_dbg${global.n}.png`})}await sleep(after)};
+  await p.evaluate(()=>document.getElementById('tap').classList.add('down'));await sleep(140);await p.mouse.click(X,Y);EV.push([Date.now(),'click']);await p.evaluate(()=>document.getElementById('tap').classList.remove('down'));if(process.env.DBG){global.n=(global.n||0)+1;await sleep(300);await p.screenshot({path:`${OUT}_dbg${global.n}.png`})}await sleep(after)};
  const hide=()=>p.evaluate(()=>{document.getElementById('tap').style.opacity=0});
  const smooth=(js,ms=900)=>f.evaluate(js).then(()=>sleep(ms)).catch(async e=>{await p.screenshot({path:OUT+'_err.png'});console.log('CART',await f.evaluate(()=>JSON.stringify(cart)));throw e});
- const type=async(sel,txt)=>{const l=f.locator(sel).first();await tap(sel,{after:250});await p.keyboard.type(txt,{delay:55});await sleep(300)};
+ const type=async(sel,txt)=>{const l=f.locator(sel).first();await tap(sel,{after:250});EV.push([Date.now(),'type',txt.length]);await p.keyboard.type(txt,{delay:55});await sleep(300)};
  const T=()=>f.evaluate(()=>document.querySelector('#dfoot').innerText.replace(/\n/g,' | '));
 
  const checkout=async()=>{
@@ -55,7 +55,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await tap('#go',{scroll:false,after:700});
   await cap('عبّي بياناتك والدفع <b>عند الاستلام</b>');
   await type('input[name=n]','أحمد');await type('input[name=p]','0790000000');await type('input[name=z]',SCN==='niche'?'جبل عمان':'الجبيهة');
-  await hide();await sleep(300);await tap('#pl',{scroll:false,after:300});await hide();
+  await hide();await sleep(300);await tap('#pl',{scroll:false,after:300});EV.push([Date.now()+150,'done']);await hide();
   await cap('تم! طلبك صار عنّا',1700)};
  const upsell=async()=>{await cap('خصم <b>٥٠٪</b> على البودي ميست وسبراي الغرف',300);
   await smooth(()=>{document.querySelector('.upsell').scrollIntoView({behavior:'smooth',block:'center'})},800);
@@ -98,4 +98,5 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  frames.forEach((fm,i)=>{const fn=`${OUT}_frames/f${String(i).padStart(5,'0')}.jpg`;fs.writeFileSync(fn,Buffer.from(fm.d,'base64'));const dur=i<frames.length-1?Math.max(0.01,frames[i+1].t-fm.t):1.5;list+=`file '${fn}'\nduration ${dur.toFixed(4)}\n`});
  list+=`file '${OUT}_frames/f${String(frames.length-1).padStart(5,'0')}.jpg'\n`;fs.writeFileSync(OUT+'_list.txt',list);
  cp.execSync(`ffmpeg -y -loglevel error -f concat -safe 0 -i ${OUT}_list.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 17 -preset medium -movflags +faststart ${OUT}_video.mp4`);
+ fs.writeFileSync(OUT+'_events.json',JSON.stringify(EV.map(e=>[(e[0]-firstWall)/1000,...e.slice(1)])));
  console.log('frames',frames.length,'duration',((frames[frames.length-1].t-frames[0].t)).toFixed(1)+'s')})().catch(e=>{console.error(e);process.exit(1)});
