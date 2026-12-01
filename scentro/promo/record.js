@@ -76,7 +76,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await upsell();await checkout();
  }
  if(SCN==='sel3'){
-  await cap('٣ عطور <b>Selective</b> بـ<b>٥٠ دينار</b> فقط',900);
+  await cap('٣ عطور مستوحاة من أجمل العطور العالمية بـ<b>٥٠ دينار</b>',900);
   await smooth(()=>{document.querySelector('.cats').scrollIntoView({behavior:'smooth',block:'center'})},900);
   await tap('.cat[data-col=selective]',{after:1500});
   await cap('تصفّح العطور واختر اللي يعجبك');
