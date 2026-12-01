@@ -57,7 +57,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   await type('input[name=n]','أحمد');await type('input[name=p]','0790000000');await type('input[name=z]',SCN==='niche'?'جبل عمان':'الجبيهة');
   await hide();await sleep(300);await tap('#pl',{scroll:false,after:300});EV.push([Date.now()+150,'done']);await hide();
   await cap('تم! طلبك صار عنّا',1700)};
- const upsell=async()=>{await cap('خصم <b>٥٠٪</b> على البودي ميست ومعطّرات الجو',300);
+ const upsell=async()=>{await cap('مع أي عطر: خصم <b>٥٠٪</b> على البودي ميست ومعطّرات الجو',300);
   await smooth(()=>{document.querySelector('.upsell').scrollIntoView({behavior:'smooth',block:'center'})},800);
   await tap('.upsell [data-up="nmwyurr97"]',{after:600});
   await tap('.upsell [data-up="80"]',{after:900});await hide();
