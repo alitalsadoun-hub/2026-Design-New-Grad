@@ -44,7 +44,7 @@ const $=id=>document.getElementById(id);
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-clamp(x),3);
 const T=i=>window.TT[i];
 const B={b1:[0,T(6)-0.06],b2:[T(6)-0.06,T(10)-0.06],b3:[T(10)-0.06,T(15)-0.06],b4:[T(15)-0.06,T(21)-0.04],b5:[T(21)-0.04,99]};
-const imgs=['p27','p42','p47','p33','p50','p41','p46','p35','p39'];
+const imgs=['p33','p52','p53','p27','p73','p76','p75','p78','p51'];
 const order=[2,1,0,5,4,3,8,7,6];
 const tiles=[],shines=[],litAt=new Array(9);
 imgs.forEach((n,i)=>{const col=i%3,row=Math.floor(i/3);const d=document.createElement('div');d.className='tile';d.style.left=(col*300)+'px';d.style.top=(row*300)+'px';d.style.backgroundImage=`url(${n}.jpg)`;d.innerHTML='<div class="shine"></div><div class="chip">100 ml</div>';$('grid').appendChild(d);tiles.push(d)});
