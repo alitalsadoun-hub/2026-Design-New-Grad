@@ -1,0 +1,75 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;color:#F5F5F7;position:relative}
+.head{position:absolute;left:60px;right:60px;top:230px;text-align:center}
+.h1{font:700 96px/1.22 'IBM Plex Sans Arabic',sans-serif;letter-spacing:-.01em}
+.h1 .g{color:#86868B}
+.w{display:inline-block;opacity:0;margin:0 11px}
+.grid{position:absolute;left:100px;top:650px;width:880px;height:880px}
+.tile{position:absolute;width:280px;height:280px;border-radius:28px;background-size:cover;background-position:center;opacity:.0}
+.chip{position:absolute;left:14px;bottom:14px;direction:ltr;font:600 24px Inter,sans-serif;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;letter-spacing:.02em;opacity:0}
+.big{font:700 270px/1 Inter,sans-serif;letter-spacing:-.03em;direction:ltr}
+.bigs{font:600 74px/1.2 'IBM Plex Sans Arabic',sans-serif;color:#86868B;margin-top:6px}
+.p3{font:700 118px/1.1 'IBM Plex Sans Arabic',sans-serif}
+.p50{font:700 170px/1 Inter,sans-serif;letter-spacing:-.03em;direction:ltr;display:inline-block}
+.p50 small{font:700 80px 'IBM Plex Sans Arabic',sans-serif;letter-spacing:0;margin-right:22px;margin-left:0;color:#86868B}
+.phone{position:absolute;left:260px;top:600px;width:560px;opacity:0}
+.logo{position:absolute;top:140px;left:0;right:0;text-align:center;font:700 38px 'Cormorant Garamond',serif;letter-spacing:.42em;padding-left:.42em;color:#C8A55B;opacity:0}
+.EL{position:absolute;left:0;right:0;top:760px;text-align:center;font:700 150px 'Cormorant Garamond',serif;color:#F2E6C4;padding-left:.3em;opacity:0}
+.ln{position:absolute;left:50%;top:960px;height:3px;background:#C8A55B;transform:translateX(-50%);width:0}
+.tg{position:absolute;left:0;right:0;top:1040px;text-align:center;font:600 84px/1.3 'IBM Plex Sans Arabic',sans-serif}
+.url{position:absolute;left:0;right:0;top:1260px;text-align:center;font:600 60px Inter,sans-serif;letter-spacing:.06em;color:#C8A55B;direction:ltr;opacity:0}
+.layer{position:absolute;inset:0;opacity:0}
+</style></head><body>
+<div class="logo" id="logo">SCENTRO</div>
+<div class="layer" id="main">
+ <div class="head" id="head"></div>
+ <div class="grid" id="grid"></div>
+ <img class="phone" id="phone" src="phone.png">
+</div>
+<div class="layer" id="end"><div class="EL" id="EL">SCENTRO</div><div class="ln" id="ln"></div><div class="tg" id="tg"></div><div class="url" id="url">scentrojo.com</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>1-Math.pow(1-clamp(x),3),easeIO=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const imgs=['p27','p42','p47','p33','p50','p41','p46','p35','p39'];
+// RTL reading order: top-right first. position index -> light-up order
+const order=[2,1,0,5,4,3,8,7,6];            // tile idx lighting order (tile idx = col + 3*row, col 0 = left)
+const tiles=[];
+imgs.forEach((n,i)=>{const col=i%3,row=Math.floor(i/3);const d=document.createElement('div');d.className='tile';d.style.left=(col*300)+'px';d.style.top=(row*300)+'px';d.style.backgroundImage=`url(${n}.jpg)`;d.innerHTML='<div class="chip">100 ml</div>';$('grid').appendChild(d);tiles.push(d)});
+const litAt=new Array(9);order.forEach((idx,k)=>litAt[idx]=0.15+0.3*k);   // 0.15 .. 2.55
+// headline blocks
+function mk(html,cls){const d=document.createElement('div');d.className='h '+cls;d.style.position='absolute';d.style.left=0;d.style.right=0;d.style.top=0;d.style.opacity=0;d.innerHTML=html;$('head').appendChild(d);return d}
+const H1=mk(`<div class="h1"><span class="w" data-t="0.10">عطور</span><span class="w" data-t="0.48">مستوحاة</span><br><span class="w g" data-t="1.08" style="color:#86868B">من</span><span class="w" data-t="1.34" style="color:#86868B">أحلى</span><span class="w" data-t="1.60" style="color:#86868B">العطور</span><span class="w" data-t="1.98" style="color:#86868B">العالمية</span></div>`,'a');
+const H2=mk(`<div class="big">100<span style="font-size:100px;color:#86868B;margin-left:16px">ml</span></div><div class="bigs"><span class="w" data-t="3.62" style="margin:0 10px">لكل</span><span class="w" data-t="3.9" style="margin:0 10px">عطر</span></div>`,'b');
+const H3=mk(`<div class="p3"><span class="w" data-t="4.68">ثلاثة</span><span class="w" data-t="4.96">عطور</span></div><div style="margin-top:14px"><span class="p50 w" data-t="5.52">50<small>دينار</small></span></div>`,'c');
+const H4=mk(`<div class="h1" style="font-size:92px"><span class="w" data-t="7.10">اطلبها</span><span class="w" data-t="7.48">من</span><span class="w" data-t="7.62">موقعنا</span></div><div class="bigs" style="margin-top:14px"><span class="w" data-t="8.32">الدفع</span><span class="w" data-t="8.92">عند</span><span class="w" data-t="9.12">الاستلام</span></div>`,'d');
+words($('tg'),[]);function words(){}
+$('tg').innerHTML='<span class="w" data-t="10.82">العطر</span><span class="w" data-t="11.44">اللي</span><span class="w" data-t="11.7">ما</span><span class="w" data-t="11.84">بينتسى</span>';
+function setW(root,t,hold){root.querySelectorAll('.w').forEach(s=>{const a=ease((t-(+s.dataset.t))/0.3);let o=a;if(hold!=null)o*=1-clamp((t-hold)/0.25);s.style.opacity=o;s.style.transform=`translateY(${(1-a)*22}px)`})}
+function block(el,t,a,b){el.style.opacity=(t>=a-0.05&&t<b+0.05)?1:0;if(t>=a&&t<b)setW(el,t,b-0.25)}
+function render(t){
+ const main=$('main');main.style.opacity=t<9.98?1:1-clamp((t-9.98)/0.25);
+ $('end').style.opacity=t>=10.0?1:0;
+ // tiles
+ tiles.forEach((d,i)=>{
+  let o;const a=ease((t-litAt[i])/0.35);o=0.16+0.84*a;let y=(1-a)*0;
+  // beat 3: only middle row stays lit
+  if(t>=4.7){const keep=(i>=3&&i<=5);const k=ease((t-4.7)/0.4);o=keep?1:1-(1-0.1)*k}
+  // beat 4: grid leaves, phone comes
+  if(t>=7.0){o*=1-ease((t-7.0)/0.35)}
+  d.style.opacity=o;
+  const chip=d.firstChild;chip.style.opacity=(t>=3.0&&t<7.0)?ease((t-(3.0+0.06*i))/0.3)*(t>=4.7&&!(i>=3&&i<=5)?0:1):0;
+ });
+ block(H1,t,0.05,2.85);block(H2,t,2.95,4.62);block(H3,t,4.62,6.98);block(H4,t,7.05,9.98);
+ // phone
+ const ph=ease((t-7.15)/0.7);$('phone').style.opacity=ph*(1-clamp((t-9.95)/0.2));$('phone').style.transform=`translateY(${(1-ph)*90}px)`;
+ // logo top
+ $('logo').style.opacity=t<10?0.95*clamp((t-0.1)/0.5):0.95*(1-clamp((t-10)/0.15));
+ // end
+ const e=ease((t-10.1)/1.0);$('EL').style.opacity=e;$('EL').style.letterSpacing=(0.55-0.25*e)+'em';$('ln').style.width=(170*ease((t-10.5)/0.7))+'px';
+ setW($('tg'),t,null);$('url').style.opacity=ease((t-12.76)/0.5);
+}
+window.render=render;render(0);
+</script></body></html>
