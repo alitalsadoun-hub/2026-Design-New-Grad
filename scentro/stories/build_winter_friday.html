@@ -1,0 +1,40 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#070605}
+body{font-family:Amiri,serif;color:#F6EBD3;position:relative}
+#bg{position:absolute;inset:0;background:radial-gradient(1100px 1000px at 50% 50%,#43280f 0%,#1d120a 50%,#070605 100%)}
+#glow{position:absolute;left:-200px;right:-200px;top:470px;height:900px;background:radial-gradient(closest-side,rgba(226,150,70,.34),rgba(226,150,70,0))}
+canvas{position:absolute;inset:0}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 50%,rgba(0,0,0,.62) 100%)}
+.logo{position:absolute;top:140px;left:0;right:0;text-align:center;font:700 40px 'Cormorant Garamond',serif;letter-spacing:.44em;padding-left:.44em;color:#D9B873}
+.logo:after{content:'';display:block;width:84px;height:1.5px;background:#B8923F;margin:10px auto 0}
+.hl{position:absolute;left:0;right:0;top:250px;text-align:center}
+.hl .a{font:700 190px/1.05 Amiri,serif;background:linear-gradient(180deg,#FBEBC0 0%,#DDB462 55%,#A87D35 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl .b{font:700 66px/1.3 Amiri,serif;color:#F2E3C4;margin-top:6px}
+.card{position:absolute;top:640px;width:318px;height:610px;border-radius:26px;background-size:auto 640px;background-position:center 45%;border:1.5px solid rgba(236,205,150,.6);box-shadow:0 0 50px rgba(226,150,70,.28),0 30px 70px rgba(0,0,0,.6);-webkit-box-reflect:below 8px linear-gradient(transparent 72%,rgba(255,255,255,.16))}
+.nm{position:absolute;top:1262px;width:318px;text-align:center}
+.nm b{display:block;font:600 40px 'Cormorant Garamond',serif;letter-spacing:.16em;color:#F2E3C4}
+.nm span{display:block;font:700 46px Amiri,serif;color:#DDB462;margin-top:2px}
+.offer{position:absolute;left:90px;right:90px;top:1405px;height:150px;border-radius:80px;border:2px solid #C8A55B;background:linear-gradient(180deg,rgba(60,38,16,.85),rgba(28,18,10,.92));display:flex;align-items:center;justify-content:center;gap:26px;box-shadow:0 0 40px rgba(226,150,70,.25)}
+.offer .t{font:700 62px Amiri,serif;color:#F6EBD3}
+.offer .n{font:600 118px/1 'Cormorant Garamond',serif;background:linear-gradient(180deg,#FBEBC0,#D9AE5E 60%,#A67C34);-webkit-background-clip:text;background-clip:text;color:transparent}
+.offer .d{font:700 52px Amiri,serif;color:#DDB462}
+.url{position:absolute;left:0;right:0;top:1595px;text-align:center;font:600 46px 'Cormorant Garamond',serif;letter-spacing:.16em;padding-left:.16em;color:#D9B873;direction:ltr}
+.pay{position:absolute;left:0;right:0;top:1665px;text-align:center;font:500 36px 'IBM Plex Sans Arabic',sans-serif;color:#BFA87A}
+</style></head><body>
+<div id="bg"></div><div id="glow"></div><canvas id="dust" width="1080" height="1920"></canvas><div class="vig"></div>
+<div class="logo">SCENTRO</div>
+<div class="hl"><div class="a">جمعة شتوية</div><div class="b">الجو برد... خلّي عطرك دافي</div></div>
+<div class="card" style="left:56px;background-image:url(file:///home/user/2026-Design-New-Grad/website/concept_v3/img/p15.webp)"></div>
+<div class="card" style="left:381px;background-image:url(file:///home/user/2026-Design-New-Grad/website/concept_v3/img/p9.webp)"></div>
+<div class="card" style="left:706px;background-image:url(file:///home/user/2026-Design-New-Grad/website/concept_v3/img/p26.webp)"></div>
+<div class="nm" style="left:56px"><b>EXOTIC</b><span>قرفة</span></div>
+<div class="nm" style="left:381px"><b>ROUGE</b><span>زعفران</span></div>
+<div class="nm" style="left:706px"><b>TREASURE</b><span>عسل</span></div>
+<div class="offer"><span class="t">عطر نيش</span><span class="n">30</span><span class="d">دينار</span></div>
+<div class="url">scentrojo.com</div><div class="pay">الدفع عند الاستلام · التوصيل لكل الأردن</div>
+<script>
+const cv=document.getElementById('dust'),cx=cv.getContext('2d');let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+for(let i=0;i<90;i++){const x=rnd()*1080,y=rnd()*1920,r=1+rnd()*3.4,a=.2+rnd()*.5;cx.beginPath();cx.fillStyle=`rgba(244,204,124,${a})`;cx.shadowColor='rgba(244,194,104,.9)';cx.shadowBlur=12;cx.arc(x,y,r,0,6.28);cx.fill()}
+</script></body></html>
