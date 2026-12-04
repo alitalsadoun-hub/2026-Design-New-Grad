@@ -4,6 +4,7 @@
 import PromoEngine from '../_lib/engine.js';
 import OrderText from '../_lib/ordertext.js';
 import Delivery from '../_lib/delivery.js';
+import { trackEvents, report } from '../_lib/stats.js';
 import { getSetting, fee, deliveryCfg, loadRules, usesMap, publicRule, storePayload, loadProductsReal, popupCfg } from '../_lib/store.js';
 
 const GOVS = ['Amman', 'Zarqa', 'Irbid', 'Aqaba', 'Balqa', 'Balqa (Salt)', 'Madaba', 'Karak', 'Jerash', 'Ajloun', 'Mafraq', "Ma'an", 'Tafilah'];
@@ -132,10 +133,11 @@ async function login(req, env) {
   const exp = now + 14 * 864e5, sig = await hmac(env.SESSION_SECRET + creds.hash, 'admin.' + exp);
   return json({ ok: true }, 200, { 'set-cookie': `sc_admin=${exp}.${sig}; Path=/; Max-Age=${14 * 86400}; HttpOnly; Secure; SameSite=Strict` });
 }
-async function admin(req, env, path) {
+async function admin(req, env, path, url) {
   if (!(await isAdmin(req, env))) return bad('Not signed in', 401);
   const m = req.method, body = async () => { try { return await req.json(); } catch { return {}; } };
   if (path === 'me') return json({ ok: true, notifyEmail: (await getSetting(env, 'notify_email')) || env.NOTIFY_EMAIL || '', mailReady: !!((await getSetting(env, 'resend_key')) || env.RESEND_API_KEY), showLowStock: (await getSetting(env, 'show_low_stock')) === '1', deliveryFee: await fee(env), delivery: await deliveryCfg(env), paused: (await getSetting(env, 'orders_paused')) === '1', wa: (await getSetting(env, 'wa_number')) || '', annEn: (await getSetting(env, 'ann_en')) || '', annAr: (await getSetting(env, 'ann_ar')) || '', popup: await popupCfg(env) });
+  if (path === 'stats' && m === 'GET') return json(await report(env, parseInt(url.searchParams.get('days'), 10)));
   if (path === 'test-mail' && m === 'POST') return json(await sendMail(env, 'SCENTRO test e-mail', 'If you can read this, new orders will reach you by e-mail.'));
   if (path === 'logout') return json({ ok: true }, 200, { 'set-cookie': 'sc_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict' });
   if (path === 'products' && m === 'GET') return json({ ok: true, products: await loadProductsReal(env, { all: true }) });
@@ -231,6 +233,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path === 'store' && m === 'GET') return await store(env);
     if (path === 'coupon' && m === 'GET') return await coupon(request, env, new URL(request.url));
     if (path === 'order' && m === 'POST') return await order(request, env, { waitUntil });
+    if (path === 'track' && m === 'POST') { try { await trackEvents(request, env); } catch {} return new Response(null, { status: 204 }); } // anonymous counters; never fails the page
     if (path.startsWith('admin/')) { // the dashboard API (login included) only answers to the dashboard page, which knows the secret address token; to anyone else it does not exist
       const tok = request.headers.get('x-admin') || ''; if (!env.ADMIN_TOKEN || !tse(tok, env.ADMIN_TOKEN)) return bad('not found', 404);
     }
@@ -238,7 +241,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     if (path.startsWith('admin/')) {
 
       if (m !== 'GET' && !(request.headers.get('content-type') || '').includes('application/json')) return bad('bad content type', 415); // CSRF guard on top of SameSite
-      return await admin(request, env, path.slice(6));
+      return await admin(request, env, path.slice(6), new URL(request.url));
     }
     return bad('not found', 404);
   } catch (e) { return bad('server error', 500); }
