@@ -253,6 +253,12 @@ body.ispdp .toast{bottom:92px}.toast.on{pointer-events:auto}@media(min-width:981
   .results{gap:10px}.res h3{font-size:20px}.form{grid-template-columns:1fr}
 }
 @media(max-width:560px){.card .row{flex-wrap:wrap}.card .add{width:100%;text-align:center;white-space:normal;line-height:1.25;display:flex;align-items:center;justify-content:center}.card h3{font-size:24px}.tools .hide-m{display:none}.notes-grid{grid-template-columns:1fr 1fr}.results{grid-template-columns:1fr}.sec-h{flex-direction:column;align-items:start}.wa{padding:11px 14px;font-size:13px;bottom:14px}.res{display:grid;grid-template-columns:96px 1fr;gap:12px}.res img{grid-row:span 3}.res h3{margin:0}.ad .card2{grid-template-columns:1fr}}
+/* ---- prices & figures: one clean sans for every price (Inter; Arabic-Indic digits fall back to IBM Plex Sans Arabic), lining figures everywhere ---- */
+:root{--num:'Inter','IBM Plex Sans Arabic',system-ui,sans-serif}
+*{font-variant-numeric:lining-nums}
+.price b,.li .price b,.pr b,.pset .pr b,.pkp .pbar .pr b,.pdp .pr b,.wo.hot .wb,.tot b,.up b+span,.pp small{font-family:var(--num)!important;font-weight:700;letter-spacing:-.01em}
+.li .price b{font-size:17px}.pset .pr b{font-size:26px}.pkp .pbar .pr b{font-size:40px}.wo.hot .wb{font-size:clamp(32px,8vw,44px);line-height:1.1}
+.pset .pr s,.pkp .pbar s,.price s,.pdp .pr s{font-family:var(--num)}
 </style>
 </head>
 <body>
