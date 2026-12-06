@@ -5,7 +5,7 @@ import PromoEngine from '../_lib/engine.js';
 import OrderText from '../_lib/ordertext.js';
 import Delivery from '../_lib/delivery.js';
 import { trackEvents, report } from '../_lib/stats.js';
-import { getSetting, fee, deliveryCfg, loadRules, usesMap, publicRule, storePayload, loadProductsReal, popupCfg } from '../_lib/store.js';
+import { getSetting, fee, deliveryCfg, loadRules, usesMap, publicRule, storePayload, loadProductsReal, popupCfg, packagesCfg } from '../_lib/store.js';
 
 const GOVS = ['Amman', 'Zarqa', 'Irbid', 'Aqaba', 'Balqa', 'Balqa (Salt)', 'Madaba', 'Karak', 'Jerash', 'Ajloun', 'Mafraq', "Ma'an", 'Tafilah'];
 const STATUSES = ['new', 'confirmed', 'out for delivery', 'delivered', 'cancelled'];
@@ -138,6 +138,20 @@ async function admin(req, env, path, url) {
   const m = req.method, body = async () => { try { return await req.json(); } catch { return {}; } };
   if (path === 'me') return json({ ok: true, notifyEmail: (await getSetting(env, 'notify_email')) || env.NOTIFY_EMAIL || '', mailReady: !!((await getSetting(env, 'resend_key')) || env.RESEND_API_KEY), showLowStock: (await getSetting(env, 'show_low_stock')) === '1', deliveryFee: await fee(env), delivery: await deliveryCfg(env), paused: (await getSetting(env, 'orders_paused')) === '1', wa: (await getSetting(env, 'wa_number')) || '', annEn: (await getSetting(env, 'ann_en')) || '', annAr: (await getSetting(env, 'ann_ar')) || '', popup: await popupCfg(env) });
   if (path === 'stats' && m === 'GET') return json(await report(env, parseInt(url.searchParams.get('days'), 10)));
+  if (path === 'packages' && m === 'GET') return json({ ok: true, packages: await packagesCfg(env) });
+  if (path === 'packages' && m === 'PUT') {
+    const b = await body(); if (!Array.isArray(b.packages) || b.packages.length > 24) return bad('invalid');
+    const known = new Set((await env.DB.prepare('SELECT id FROM products').all()).results.map(r => r.id)), seen = new Set(), out = [];
+    for (const x of b.packages) {
+      const id = clean(x.id, 30).toLowerCase(), name = clean(x.name, 60), nameAr = clean(x.nameAr, 60);
+      if (!/^[a-z0-9][a-z0-9-]{1,29}$/.test(id) || seen.has(id)) return bad('Every set needs its own short id (letters, numbers, dashes)');
+      if (!name) return bad('Each set needs an English name'); seen.add(id);
+      const items = Array.isArray(x.items) ? x.items.map(v => String(v)) : [];
+      if (items.length !== 3 || new Set(items).size !== 3 || !items.every(i => known.has(i))) return bad(`“${name}”: choose 3 different perfumes`);
+      out.push({ id, name, nameAr, blurb: clean(x.blurb, 120), blurbAr: clean(x.blurbAr, 120), tag: ['him', 'her', 'mixed', 'unisex'].includes(x.tag) ? x.tag : 'mixed', items, active: x.active !== false });
+    }
+    await setSetting(env, 'packages_json', JSON.stringify(out)); return json({ ok: true });
+  }
   if (path === 'test-mail' && m === 'POST') return json(await sendMail(env, 'SCENTRO test e-mail', 'If you can read this, new orders will reach you by e-mail.'));
   if (path === 'logout') return json({ ok: true }, 200, { 'set-cookie': 'sc_admin=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict' });
   if (path === 'products' && m === 'GET') return json({ ok: true, products: await loadProductsReal(env, { all: true }) });

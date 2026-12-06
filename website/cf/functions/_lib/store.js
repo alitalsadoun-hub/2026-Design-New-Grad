@@ -8,6 +8,19 @@ export async function deliveryCfg(env) {
   const num = async (k, d, lo, hi) => { const v = parseFloat(await getSetting(env, k)); return isFinite(v) && v >= lo && v <= hi ? Math.round(v * 100) / 100 : d; };
   return { amman: await num('delivery_fee', 3, 1, 50), out: await num('delivery_fee_out', 5, 1, 50), multi: await num('delivery_fee_multi', 3, 1, 50), multiMin: Math.round(await num('delivery_multi_min', 2, 2, 10)) };
 }
+// ---- packages: ready-made sets of 3 perfumes (the price comes from the normal promotions engine, so "any 3 Selective for 50 JOD" applies by itself) ----
+export const DEFAULT_PACKAGES = [
+  { id: 'warm-men', name: 'Cozy Winter · Men', nameAr: 'الشتاء الدافي — رجالي', blurb: 'Vanilla, amber, cinnamon and caramel.', blurbAr: 'فانيلا وعنبر وقرفة وكراميل.', tag: 'him', items: ['33', '29', '35'], active: true },
+  { id: 'bold-men', name: 'Bold & Woody · Men', nameAr: 'جريء وخشبي — رجالي', blurb: 'Honey, warm spice and woods.', blurbAr: 'عسل وتوابل دافئة وخشب.', tag: 'him', items: ['28', '37', '40'], active: true },
+  { id: 'spice-leather', name: 'Spice & Leather', nameAr: 'توابل وجلد', blurb: 'Cinnamon, tobacco, leather and vanilla.', blurbAr: 'قرفة وتبغ وجلد وفانيلا.', tag: 'unisex', items: ['41', '78', 'tf110'], active: true },
+  { id: 'vanilla-coffee', name: 'Vanilla & Coffee · Women', nameAr: 'فانيلا وقهوة — نسائي', blurb: 'Coffee, vanilla, amber and caramel.', blurbAr: 'قهوة وفانيلا وعنبر وكراميل.', tag: 'her', items: ['73', '52', '66'], active: true },
+  { id: 'sweet-cozy', name: 'Sweet & Cozy · Women', nameAr: 'حلو ودافي — نسائي', blurb: 'Cherry, cacao, vanilla and warm spice.', blurbAr: 'كرز وكاكاو وفانيلا وتوابل دافئة.', tag: 'her', items: ['76', '53', '71'], active: true },
+  { id: 'for-two', name: 'For Two', nameAr: 'لثنائي', blurb: 'Two for her, one for him.', blurbAr: 'عطران لها وعطر له.', tag: 'mixed', items: ['75', '67', '28'], active: true }
+];
+export async function packagesCfg(env) { // saved from the dashboard; the list above is what a fresh store starts with
+  const raw = await getSetting(env, 'packages_json'); if (raw) { try { const a = JSON.parse(raw); if (Array.isArray(a)) return a; } catch { /* fall through */ } }
+  return DEFAULT_PACKAGES;
+}
 export async function fee(env) { const v = parseFloat(await getSetting(env, 'delivery_fee')); return isFinite(v) && v >= 1 && v <= 50 ? Math.round(v * 100) / 100 : DEFAULT_FEE; }
 export async function loadRules(env) {
   return (await env.DB.prepare('SELECT id,data,uses FROM rules ORDER BY pos,id').all()).results.map(r => ({ ...JSON.parse(r.data), id: r.id, _uses: r.uses }));
@@ -33,5 +46,6 @@ export async function storePayload(env) {
   ordered.forEach((r, i) => { const p = { ...JSON.parse(r.data), id: r.id, price: r.price, was: r.was, r: i }; if (hints && r.stock <= 3) p.low = r.stock; products[r.id] = p; });
   // coupon codes are secrets: only automatic (code-less) active offers are public; a code is checked on the server (GET /api/coupon)
   const pub = (await loadRules(env)).filter(r => r.active && !r.code);
-  return { ok: true, products, rules: pub.map(publicRule), uses: usesMap(pub), deliveryFee: await fee(env), delivery: await deliveryCfg(env), lowStock: hints, paused: (await getSetting(env, 'orders_paused')) === '1', wa: (await getSetting(env, 'wa_number')) || '', annEn: (await getSetting(env, 'ann_en')) || '', annAr: (await getSetting(env, 'ann_ar')) || '', popup: await popupCfg(env) };
+  const packages = (await packagesCfg(env)).filter(pk => pk.active && Array.isArray(pk.items) && pk.items.length && pk.items.every(id => products[id])); // a set disappears while one of its perfumes is sold out
+  return { ok: true, products, packages, rules: pub.map(publicRule), uses: usesMap(pub), deliveryFee: await fee(env), delivery: await deliveryCfg(env), lowStock: hints, paused: (await getSetting(env, 'orders_paused')) === '1', wa: (await getSetting(env, 'wa_number')) || '', annEn: (await getSetting(env, 'ann_en')) || '', annAr: (await getSetting(env, 'ann_ar')) || '', popup: await popupCfg(env) };
 }

@@ -30,8 +30,8 @@ async function renderAdmin(tab){adTab=tab||adTab;
   const ob=document.querySelector('.ad-top .tabs button[data-tab=orders]');if(ob)ob.textContent='Orders'+(newOrders()?' ('+newOrders()+')':'');
   clearInterval(ADM.timer);if(adTab==='orders')ADM.timer=setInterval(async()=>{if(!document.body.classList.contains('isadmin')||adTab!=='orders'||!ADM.ok){clearInterval(ADM.timer);return}const d=await adApi('orders');if(d.ok&&JSON.stringify(d.orders)!==JSON.stringify(ADM.orders)&&!document.activeElement.matches('select.st')){ADM.orders=d.orders;renderAdmin('orders')}},30000);
  }
- if(adTab==='promos')el.innerHTML=promosHtml();else if(adTab==='orders')el.innerHTML=ordersHtml();else if(adTab==='products')el.innerHTML=productsHtml();else if(adTab==='settings')el.innerHTML=settingsHtml();else if(adTab==='insights')el.innerHTML=insightsHtml();else el.innerHTML=brandsHtml();
- if(adTab==='promos')bindPromos();if(adTab==='orders')bindOrders();if(adTab==='products')bindProducts();if(adTab==='settings')bindSettings();if(adTab==='insights')bindInsights()}
+ if(adTab==='promos')el.innerHTML=promosHtml();else if(adTab==='orders')el.innerHTML=ordersHtml();else if(adTab==='products')el.innerHTML=productsHtml();else if(adTab==='settings')el.innerHTML=settingsHtml();else if(adTab==='insights')el.innerHTML=insightsHtml();else if(adTab==='packages')el.innerHTML=packagesHtml();else el.innerHTML=brandsHtml();
+ if(adTab==='promos')bindPromos();if(adTab==='orders')bindOrders();if(adTab==='products')bindProducts();if(adTab==='settings')bindSettings();if(adTab==='insights')bindInsights();if(adTab==='packages')bindPackages()}
 function promosHtml(){const list=RULES.map(r=>{const pills=[`<span class="pill">${TYPES[r.type]}</span>`,r.code?`<span class="pill code">CODE ${r.code}</span>`:'',r.stackable?'<span class="pill">stackable</span>':'<span class="pill">best-of</span>',(r.start||r.end)?`<span class="pill">${r.start||'…'} → ${r.end||'…'}</span>`:'',r.maxUses?`<span class="pill">max ${r.maxUses} uses</span>`:'',r.active?'':'<span class="pill off">off</span>'].join('');
   return `<div class="card2"><div><div class="t">${r.name}${r.nameAr?` <span style="color:var(--mute);font-weight:400">· ${r.nameAr}</span>`:''}</div><div class="d">${describe(r)}</div><div style="margin-top:8px">${pills}</div></div><div class="acts"><button class="sw2 ${r.active?'on':''}" data-tg="${r.id}" aria-label="toggle"></button><button class="s" data-ed="${r.id}">Edit</button><button class="s del" data-del="${r.id}">Delete</button></div></div>`}).join('');
  return `<h2>Promotions</h2><p class="hint">Create discounts without touching code. They apply automatically in the cart (or with a code). Delivery is 3 JOD flat; a free-delivery promotion waives it. ${SERVER?'Saved on the server; every order total is re-checked there.':'Prototype: stored in this browser only.'}</p>
@@ -198,9 +198,42 @@ function drawInsights(){const box=$('#insbox'),d=ADM.ins;if(!box||!d)return;
  const popRows=Object.entries(d.popup||{}).map(([k,n])=>({k,n})).sort((a,b)=>b.n-a.n);
  const offerTbl=`<div style="flex:1;min-width:300px"><h3 style="margin:26px 0 8px;font-size:22px">Offers used in orders</h3>${d.offers.length?`<table class="t"><tr><th>Offer</th><th>Orders</th><th>Discount given</th></tr>${d.offers.map(o=>`<tr><td>${esc(o.name)}</td><td>${o.uses}</td><td>${Math.round(o.amount*100)/100} JOD</td></tr>`).join('')}</table>`:'<div class="empty2" style="padding:18px">No order has used an offer in this period</div>'}</div>`;
  box.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap">${chips}</div>${kpis}${funnel}${chart}${prod}
- <div style="display:flex;gap:18px;flex-wrap:wrap">${offerTbl}${small('Pop-up',popRows,k=>POP_L[k]||k)}</div>
+ <div style="display:flex;gap:18px;flex-wrap:wrap">${offerTbl}${small('Pop-up',popRows,k=>POP_L[k]||k)}${small('Packages added to cart',(d.pkgs||[]).map(x=>({k:x.name,n:x.n})))}</div>
  <div style="display:flex;gap:18px;flex-wrap:wrap">${small('Pages visited',d.pages,k=>PAGE_L[k]||k)}${small('Collections opened',d.cols,k=>k==='all'?'All':k[0].toUpperCase()+k.slice(1))}${small('Searches',d.searches)}</div>
  <div style="display:flex;gap:18px;flex-wrap:wrap">${small('Where visitors come from',d.sources)}${small('Device',d.devices)}${small('Language',d.langs,k=>k==='ar'?'Arabic':'English')}${small('WhatsApp taps',d.wa,k=>WA_L[k]||k)}</div>
  <p class="hint" style="margin-top:18px">Tip: to see how many people come from Instagram, put <b>?s=instagram</b> after the link in your bio or stories (for example <b>scentrojo.com/?s=story</b>).</p>`;
  box.querySelectorAll('[data-ind]').forEach(b=>b.onclick=async()=>{ADM.insD=+b.dataset.ind;box.innerHTML='<div class="empty2">Loading…</div>';bindInsights()});
  box.querySelectorAll('[data-isort]').forEach(h=>h.onclick=()=>{ADM.insSort=h.dataset.isort;drawInsights()})}
+
+
+/* ---- Packages: ready-made sets of 3 perfumes shown on the store ---- */
+ADM.pk=null;ADM.pe=null;
+const PK_TAGS=[['him','For him'],['her','For her'],['mixed','For two (mixed)'],['unisex','Unisex']];
+function packagesHtml(){return `<h2>Packages</h2><p class="hint">Ready-made sets of 3 perfumes shown on the store under “Packages”. The price is worked out by your normal promotions, so with the “any 3 Selective for 50 JOD” offer on, every set of Selective perfumes costs 50 JOD. A set disappears from the store by itself while one of its perfumes is sold out.</p><div id="pkbox"><div class="empty2">Loading…</div></div>`}
+async function bindPackages(){const d=await adApi('packages');if(!d.ok){$('#pkbox').innerHTML='<div class="empty2">Could not load the packages.</div>';return}ADM.pk=d.packages;drawPackages()}
+function pkOptions(sel){const P=Object.values(allP()||{}).filter(p=>!p.hidden||p.id===sel).sort((a,b)=>(a.collection>b.collection?1:-1)||(a.name>b.name?1:-1));return `<option value="">— choose a perfume —</option>`+P.map(p=>`<option value="${esc(p.id)}" ${String(p.id)===String(sel)?'selected':''}>${esc(p.name)} · ${esc(p.collection)}${p.for?' · '+p.for:''} · stock ${p.stock}${p.stock<=0?' (SOLD OUT)':''}</option>`).join('')}
+function pkSave(){return adApi('packages','PUT',{packages:ADM.pk}).then(d=>{if(!d.ok)alert('Could not save: '+(d.error||''));return d})}
+function drawPackages(){const box=$('#pkbox');if(!box||!ADM.pk)return;const P=allP()||{},pn2=id=>(P[id]||{}).name||id;
+ const form=ADM.pe!=null?(()=>{const pk=ADM.pe==='new'?{id:'',name:'',nameAr:'',blurb:'',blurbAr:'',tag:'mixed',items:['','',''],active:true}:ADM.pk[ADM.pe];
+  return `<div class="form" id="pkf"><h3>${ADM.pe==='new'?'New package':'Edit package'}</h3>
+  <div><label>Name (English)</label><input name="name" value="${esc(pk.name)}"></div><div><label>Name (Arabic)</label><input name="nameAr" dir="rtl" value="${esc(pk.nameAr)}"></div>
+  <div><label>Short description (English)</label><input name="blurb" value="${esc(pk.blurb)}"></div><div><label>Short description (Arabic)</label><input name="blurbAr" dir="rtl" value="${esc(pk.blurbAr)}"></div>
+  <div><label>For</label>${sel('tag',PK_TAGS,pk.tag)}</div><div class="chk"><label style="margin:0;color:inherit"><input type="checkbox" name="active" ${pk.active!==false?'checked':''}> Show on the store</label></div>
+  ${[0,1,2].map(i=>`<div class="full"><label>Perfume ${i+1}</label><select name="i${i}">${pkOptions(pk.items[i])}</select></div>`).join('')}
+  <div class="full btnbar" style="margin:0"><button class="btn k" id="pksave">Save package</button><button class="btn o" id="pkcancel" style="color:var(--ink)">Cancel</button></div></div>`})():'';
+ const cards=ADM.pk.map((pk,i)=>{const out=pk.items.filter(id=>!P[id]||P[id].stock<=0||P[id].hidden);
+  return `<div class="card2"><div><div class="t">${esc(pk.name)}${pk.nameAr?` <span style="color:var(--mute);font-weight:400">· ${esc(pk.nameAr)}</span>`:''}</div><div class="d">${pk.items.map(id=>esc(pn2(id))).join(' + ')}</div><div style="margin-top:8px"><span class="pill">${(PK_TAGS.find(x=>x[0]===pk.tag)||[0,''])[1]}</span>${pk.active===false?'<span class="pill off">hidden</span>':''}${out.length&&pk.active!==false?`<span class="pill off" style="background:#FBE9E7;color:#B3382C">not on the store now — ${esc(pn2(out[0]))} is sold out</span>`:''}</div></div>
+  <div class="acts"><button class="s" data-pkup="${i}" ${i===0?'disabled':''}>↑</button><button class="s" data-pkdn="${i}" ${i===ADM.pk.length-1?'disabled':''}>↓</button><button class="s" data-pked="${i}">Edit</button><button class="s del" data-pkdel="${i}">Delete</button></div></div>`}).join('');
+ box.innerHTML=`<div class="btnbar"><button class="btn k" id="pknew">+ New package</button></div>${form}${cards||'<div class="empty2">No packages yet.</div>'}`;
+ const rd=()=>{drawPackages()};
+ $('#pknew').onclick=()=>{ADM.pe='new';rd()};
+ box.querySelectorAll('[data-pked]').forEach(b=>b.onclick=()=>{ADM.pe=+b.dataset.pked;rd()});
+ box.querySelectorAll('[data-pkup]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.pkup;[ADM.pk[i-1],ADM.pk[i]]=[ADM.pk[i],ADM.pk[i-1]];await pkSave();rd()});
+ box.querySelectorAll('[data-pkdn]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.pkdn;[ADM.pk[i+1],ADM.pk[i]]=[ADM.pk[i],ADM.pk[i+1]];await pkSave();rd()});
+ box.querySelectorAll('[data-pkdel]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this package?'))return;ADM.pk.splice(+b.dataset.pkdel,1);await pkSave();rd()});
+ const f=$('#pkf');if(f){$('#pkcancel').onclick=()=>{ADM.pe=null;rd()};
+  $('#pksave').onclick=async()=>{const g=n=>f.querySelector(`[name=${n}]`),it=[0,1,2].map(i=>g('i'+i).value),nm=g('name').value.trim();
+   if(!nm)return alert('Please type an English name');if(it.some(x=>!x)||new Set(it).size!==3)return alert('Choose 3 different perfumes');
+   const base=ADM.pe==='new'?null:ADM.pk[ADM.pe],id=base?base.id:(nm.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'set')+'-'+Math.random().toString(36).slice(2,5);
+   const pk={id,name:nm,nameAr:g('nameAr').value.trim(),blurb:g('blurb').value.trim(),blurbAr:g('blurbAr').value.trim(),tag:g('tag').value,items:it,active:g('active').checked};
+   if(base)ADM.pk[ADM.pe]=pk;else ADM.pk.push(pk);const d=await pkSave();if(d.ok){ADM.pe=null;rd()}else{if(!base)ADM.pk.pop()}}}}

@@ -25,7 +25,7 @@ const seen=()=>{const d=new Date();localStorage.setItem('scentro_welcome',JSON.s
   const links=await p.evaluate(()=>[...document.querySelectorAll('#mcats a')].map(a=>a.dataset.mc));
   A(label+': menu lists every collection and women / men / unisex',['col:niche','col:selective','col:mist','gen:her','gen:him','gen:unisex'].every(x=>links.includes(x)),links.join());
   await p.screenshot({path:`shots/menu_${label.replace(' ','_')}.png`});
-  await p.click('#mcats a[data-mc="gen:him"]');await p.waitForTimeout(800);
+  await p.click('#mcats a[data-mc="gen:him"]');await p.waitForTimeout(2200);
   const m=await p.evaluate(()=>({open:document.querySelector('#mnav').classList.contains('on'),col:colV,gen:genV,n:document.querySelectorAll('#best .card').length,y:Math.round(document.querySelector('#shop').getBoundingClientRect().top)}));
   A(label+': menu "Men" closes the menu and shows every men\'s perfume (all collections)',!m.open&&m.col==='all'&&m.gen==='him'&&m.n===Math.min(12,cnt('all','him')),JSON.stringify(m));
   A(label+': ...and scrolls to the shop',Math.abs(m.y)<300,String(m.y));

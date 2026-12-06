@@ -1,9 +1,9 @@
 // Anonymous usage statistics: daily COUNTS only (what people look at). No names, no IPs, no cookies, no visitor ids are stored.
 // Written by the storefront (POST /api/track), read by the dashboard (GET /api/admin/stats). The table creates itself the first time it is needed.
-import { loadProductsReal } from './store.js';
-const TYPES = new Set(['v', 'src', 'dev', 'lang', 'pg', 'pv', 'add', 'cart', 'co', 'col', 'gen', 'search', 'popup', 'wa']);
+import { loadProductsReal, packagesCfg } from './store.js';
+const TYPES = new Set(['v', 'src', 'dev', 'lang', 'pg', 'pv', 'add', 'cart', 'co', 'col', 'gen', 'search', 'popup', 'wa', 'pkg']);
 const FIXED = { v: ['all'], dev: ['mobile', 'desktop'], lang: ['ar', 'en'], cart: ['open'], co: ['start'], gen: ['all', 'her', 'him', 'unisex'], col: ['all', 'niche', 'selective', 'mist', 'room'] };
-const CAPS = { search: 400, src: 60, pg: 40, popup: 20, wa: 20 }; // distinct keys per day, so nobody can fill the database
+const CAPS = { search: 400, src: 60, pg: 40, popup: 20, wa: 20, pkg: 30 }; // distinct keys per day, so nobody can fill the database
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|pingdom|uptime/i;
 const day = (ms = Date.now()) => new Date(ms + 3 * 3600e3).toISOString().slice(0, 10); // Jordan time (UTC+3)
 let ready = false, ids = null, idsAt = 0;
@@ -36,7 +36,7 @@ export async function trackEvents(req, env) {
     else if (FIXED[t]) { if (!FIXED[t].includes(k)) continue; }
     else { if (!/^[\p{L}\p{N} _.:\-]{1,40}$/u.test(k)) continue; if (t === 'search' || t === 'src') k = k.toLowerCase(); }
     if (CAPS[t]) {
-      if (!counts) { counts = {}; (await env.DB.prepare("SELECT t,COUNT(*) c FROM stats WHERE day=? AND t IN ('search','src','pg','popup','wa') GROUP BY t").bind(d).all()).results.forEach(r => counts[r.t] = r.c); }
+      if (!counts) { counts = {}; (await env.DB.prepare("SELECT t,COUNT(*) c FROM stats WHERE day=? AND t IN ('search','src','pg','popup','wa','pkg') GROUP BY t").bind(d).all()).results.forEach(r => counts[r.t] = r.c); }
       if ((counts[t] || 0) >= CAPS[t]) continue;
     }
     stmts.push(env.DB.prepare('INSERT INTO stats(day,t,k,n) VALUES(?,?,?,1) ON CONFLICT(day,t,k) DO UPDATE SET n=n+1').bind(d, t, k));
@@ -67,6 +67,7 @@ export async function report(env, days) {
     for (const g of o.gifts || []) sold[g.pid] = (sold[g.pid] || 0) + 1;
     for (const a of o.applied || []) { const x = offers[a.name] = offers[a.name] || { name: a.name, uses: 0, amount: 0 }; x.uses++; x.amount += +a.amount || 0; }
   }
+  const pk = await packagesCfg(env);
   const prods = Object.values(await loadProductsReal(env, { all: true })).map(p => ({
     id: p.id, name: p.name, collection: p.collection, stock: p.stock, hidden: p.hidden,
     pv: (by.pv || {})[p.id] || 0, add: (by.add || {})[p.id] || 0, sold: sold[p.id] || 0
@@ -75,6 +76,6 @@ export async function report(env, days) {
     ok: true, days: n, since, series,
     totals: { visits: sum('v'), views: sum('pv'), adds: sum('add'), carts: sum('cart'), checkouts: sum('co'), orders: orders.length, revenue: Math.round(revenue * 100) / 100 },
     products: prods, offers: Object.values(offers).sort((a, b) => b.uses - a.uses),
-    popup: by.popup || {}, pages: top('pg', 30), cols: top('col'), gens: top('gen'), searches: top('search', 20), sources: top('src'), devices: top('dev'), langs: top('lang'), wa: top('wa')
+    popup: by.popup || {}, pkgs: top('pkg', 20).map(x => ({ ...x, name: (pk.find(q => q.id === x.k) || {}).name || x.k })), pages: top('pg', 30), cols: top('col'), gens: top('gen'), searches: top('search', 20), sources: top('src'), devices: top('dev'), langs: top('lang'), wa: top('wa')
   };
 }
