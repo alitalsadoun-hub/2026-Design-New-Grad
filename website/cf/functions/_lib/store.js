@@ -9,13 +9,12 @@ export async function deliveryCfg(env) {
   return { amman: await num('delivery_fee', 3, 1, 50), out: await num('delivery_fee_out', 5, 1, 50), multi: await num('delivery_fee_multi', 3, 1, 50), multiMin: Math.round(await num('delivery_multi_min', 2, 2, 10)) };
 }
 // ---- packages: ready-made sets of 3 perfumes (the price comes from the normal promotions engine, so "any 3 Selective for 50 JOD" applies by itself) ----
-export const DEFAULT_PACKAGES = [
+export const DEFAULT_PACKAGES = [ // only perfumes with plenty in stock (checked against the dashboard); the owner edits this list in the Packages tab
   { id: 'warm-men', name: 'Cozy Winter · Men', nameAr: 'الشتاء الدافي — رجالي', blurb: 'Vanilla, amber, cinnamon and caramel.', blurbAr: 'فانيلا وعنبر وقرفة وكراميل.', tag: 'him', items: ['33', '29', '35'], active: true },
-  { id: 'bold-men', name: 'Bold & Woody · Men', nameAr: 'جريء وخشبي — رجالي', blurb: 'Honey, warm spice and woods.', blurbAr: 'عسل وتوابل دافئة وخشب.', tag: 'him', items: ['28', '37', '40'], active: true },
-  { id: 'spice-leather', name: 'Spice & Leather', nameAr: 'توابل وجلد', blurb: 'Cinnamon, tobacco, leather and vanilla.', blurbAr: 'قرفة وتبغ وجلد وفانيلا.', tag: 'unisex', items: ['41', '78', 'tf110'], active: true },
-  { id: 'vanilla-coffee', name: 'Vanilla & Coffee · Women', nameAr: 'فانيلا وقهوة — نسائي', blurb: 'Coffee, vanilla, amber and caramel.', blurbAr: 'قهوة وفانيلا وعنبر وكراميل.', tag: 'her', items: ['73', '52', '66'], active: true },
-  { id: 'sweet-cozy', name: 'Sweet & Cozy · Women', nameAr: 'حلو ودافي — نسائي', blurb: 'Cherry, cacao, vanilla and warm spice.', blurbAr: 'كرز وكاكاو وفانيلا وتوابل دافئة.', tag: 'her', items: ['76', '53', '71'], active: true },
-  { id: 'for-two', name: 'For Two', nameAr: 'لثنائي', blurb: 'Two for her, one for him.', blurbAr: 'عطران لها وعطر له.', tag: 'mixed', items: ['75', '67', '28'], active: true }
+  { id: 'honey-woods', name: 'Honey & Woods · Men', nameAr: 'عسل وخشب — رجالي', blurb: 'Honey, vanilla and woods, with a fresh patchouli twist.', blurbAr: 'عسل وفانيلا وخشب، مع لمسة باتشولي منعشة.', tag: 'him', items: ['28', '27', '46'], active: true },
+  { id: 'vanilla-coffee', name: 'Vanilla & Coffee · Women', nameAr: 'فانيلا وقهوة — نسائي', blurb: 'Coffee, vanilla, cherry and amber.', blurbAr: 'قهوة وفانيلا وكرز وعنبر.', tag: 'her', items: ['73', '76', '52'], active: true },
+  { id: 'sweet-floral', name: 'Sweet & Floral · Women', nameAr: 'حلو وزهري — نسائي', blurb: 'Cacao, vanilla, lavender and white florals.', blurbAr: 'كاكاو وفانيلا ولافندر وأزهار بيضاء.', tag: 'her', items: ['53', '75', '51'], active: true },
+  { id: 'for-two', name: 'For Two', nameAr: 'لثنائي', blurb: 'Two for her, one for him.', blurbAr: 'عطران لها وعطر له.', tag: 'mixed', items: ['63', '57', '28'], active: true }
 ];
 export async function packagesCfg(env) { // saved from the dashboard; the list above is what a fresh store starts with
   const raw = await getSetting(env, 'packages_json'); if (raw) { try { const a = JSON.parse(raw); if (Array.isArray(a)) return a; } catch { /* fall through */ } }

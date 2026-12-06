@@ -36,7 +36,23 @@ const {chromium}=require('playwright');const BASE=process.env.BASE||'http://loca
   A(label+': category card sits in the collection grid',await p.evaluate(()=>{const c=document.querySelector('.cats');return c.classList.contains('five')||c.classList.contains('six')}));
   await p.screenshot({path:`shots/packages_${label.replace(' ','_')}.png`,clip:undefined,fullPage:false});
   await p.evaluate(()=>document.querySelector('#packages').scrollIntoView());await p.waitForTimeout(500);await p.screenshot({path:`shots/packages_sec_${label.replace(' ','_')}.png`});
-  await p.click('[data-pkadd]');await p.waitForTimeout(800);
+  // the set has its own page with all three perfumes
+  const hh=await p.evaluate(()=>document.querySelector('.pset').dataset.pkgo);
+  await p.evaluate(()=>document.querySelector('.pset h3').click());await p.waitForTimeout(700);
+  const pg=await p.evaluate(()=>({h:location.hash,n:document.querySelectorAll('.pi3').length,imgs:[...document.querySelectorAll('.pi3 img')].every(i=>i.complete&&i.naturalWidth>0),insp:document.querySelectorAll('.pi3 .ins b').length,acc:document.querySelectorAll('.pi3 .acc em').length,title:document.title,add:!!document.querySelector('#pkpadd'),stick:!!document.querySelector('#stick [data-pkadd]')}));
+  A(label+': clicking a set opens its page with 3 pictures, inspired-by lines and notes',pg.h===hh&&pg.n===3&&pg.imgs&&pg.insp===3&&pg.acc>=3&&pg.add&&pg.stick,JSON.stringify(pg));
+  await p.screenshot({path:`shots/pkgpage_${label.replace(' ','_')}.png`,fullPage:true});
+  await p.evaluate(()=>document.querySelector('#pback').click());await p.waitForTimeout(500);
+  await p.evaluate(()=>{cart={};saveCart();updateCount()});
+  await p.evaluate(()=>document.querySelector('.pset [data-pkadd]').click());await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('#dclose').click());await p.waitForTimeout(300);
+  await p.evaluate(()=>document.querySelector('.pset [data-pkadd]').click());await p.waitForTimeout(400);
+  const twice=await p.evaluate(()=>({q:Object.values(cart),btn:document.querySelector('.pset [data-pkadd]').textContent}));
+  A(label+': pressing "add set" twice does NOT double the perfumes and the button says it is in the cart',twice.q.length===3&&twice.q.every(x=>x===1)&&/✓/.test(twice.btn),JSON.stringify(twice));
+  await p.evaluate(()=>document.querySelector('#dclose').click());await p.waitForTimeout(300);
+  await p.evaluate(()=>{cart={};saveCart();updateCount();renderPackages()});
+  A(label+': Packages sits above the notes finder, with a button in the hero',await p.evaluate(()=>!!(document.querySelector('#packages').compareDocumentPosition(document.querySelector('#finder'))&Node.DOCUMENT_POSITION_FOLLOWING)&&!document.querySelector('#heroPkg').hidden));
+  if(mob){await p.click('#menubtn');await p.waitForTimeout(500);const mm=await p.evaluate(()=>[...document.querySelectorAll('#mnav nav > a')].filter(a=>!a.hidden).map(a=>a.getAttribute('href')));A(label+': the phone menu lists Packages right after the notes finder',mm[1]==='#packages',mm.join());await p.click('#mclose');await p.waitForTimeout(300)}
+ await p.click('[data-pkadd]');await p.waitForTimeout(800);
   const cart=await p.evaluate(()=>({n:Object.keys(cart).length,q:Object.values(cart).reduce((a,b)=>a+b,0),foot:document.querySelector('#dfoot').innerText.replace(/\n/g,' | ')}));
   A(label+': "add set" puts 3 perfumes in the cart at 50 + delivery',cart.n===3&&cart.q===3&&/(50|٥٠)/.test(cart.foot.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))),cart.foot);
   await p.evaluate(()=>flushTrack());await p.waitForTimeout(300);A(label+': the set is counted for the dashboard',evs.some(e=>e[0]==='pkg'),JSON.stringify(evs));
