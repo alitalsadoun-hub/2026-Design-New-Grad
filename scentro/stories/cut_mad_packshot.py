@@ -1,9 +1,11 @@
 from PIL import Image, ImageDraw, ImageFilter
 S='/home/user/2026-Design-New-Grad/scentro/collection4/assets/source/'
-def mask(box=(475,293,712,703),cap=(544,150,637,292),r=24):
+def mask(box=(473,284,711,706),cap=(544,150,637,292),r=24):
     m=Image.new('L',(828*4,828*4),0);d=ImageDraw.Draw(m)
     k=4
-    d.rounded_rectangle([v*k for v in box],radius=r*k,fill=255)
+    x0,y0,x1,y1=[v*k for v in box];mid=(y0+y1)//2
+    d.rounded_rectangle([x0,y0,x1,mid+40],radius=36*k,fill=255,corners=(True,True,False,False))
+    d.rounded_rectangle([x0,mid-40,x1,y1],radius=9*k,fill=255,corners=(False,False,True,True))
     d.rectangle([v*k for v in cap],fill=255)
     return m.resize((828,828),Image.LANCZOS)
 def cut(n,out,**kw):
