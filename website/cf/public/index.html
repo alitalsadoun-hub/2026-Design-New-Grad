@@ -903,9 +903,16 @@ if(hs.includes('cart')||hs.includes('co')||hs.includes('promo')){const ids=Objec
 if(ADMIN_MODE&&!/^#admin/.test(location.hash))location.hash='#admin-orders';
 if(BOOT&&BOOT.ok&&!hs.includes('local')){ingest(BOOT);fixCart()} /* live catalogue baked into the page by the server: correct from the first paint */
 applyLang();route();
+/* direct links: ?go=niche | selective | mist | room | her | him | unisex | packages  (add &s=code to see the clicks per link in the dashboard) */
+const GO=(new URLSearchParams(location.search).get('go')||'').toLowerCase().replace(/[^a-z]/g,'');
+function applyGo(scroll){if(!GO)return;const cols=['niche','selective','mist','room'],gens=['her','him','unisex'];
+ if(GO==='packages'){if(scroll)setTimeout(()=>{const e=$('#packages');if(e)e.scrollIntoView({behavior:'smooth'})},350);return}
+ if(cols.includes(GO)){colV=GO;genV='all'}else if(gens.includes(GO)){genV=GO;colV='all'}else return;
+ shown=12;renderFilters();renderBest();if(scroll){track('col',GO);setTimeout(()=>{const e=$('#shop');if(e)e.scrollIntoView({behavior:'smooth'})},350)}}
+applyGo(true);
 (function(){if(!trackOn())return;try{if(sessionStorage.getItem('sc_v'))return;sessionStorage.setItem('sc_v','1')}catch{}const q=new URLSearchParams(location.search);let src=(q.get('s')||q.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9_.\-]/g,'').slice(0,30);if(!src){try{const h=new URL(document.referrer).hostname.replace(/^www\./,'');src=(!document.referrer||h===location.hostname)?'direct':/instagram/.test(h)?'instagram':/facebook|fb\./.test(h)?'facebook':/google/.test(h)?'google':/whatsapp|wa\.me/.test(h)?'whatsapp':/tiktok/.test(h)?'tiktok':h.slice(0,30)}catch{src='direct'}}track('v','all');track('src',src);track('dev',innerWidth<760?'mobile':'desktop');track('lang',lang)})();
-setTimeout(()=>{const h0=location.hash.replace('#','').split('-')[0];if(!ADMIN_MODE&&['','ar','en','demo','shop','finder','pk','brands','best'].includes(h0)&&!document.body.classList.contains('ispdp'))showWelcome()},1400);
-(async()=>{if(!/^https?:/.test(location.protocol)||hs.includes('local'))return;if(await refreshStore()){applyLang();route()}})();
+setTimeout(()=>{const h0=location.hash.replace('#','').split('-')[0];if(!ADMIN_MODE&&['','ar','en','demo','shop','finder','pk','brands','best'].includes(h0)&&!document.body.classList.contains('ispdp')&&!GO)showWelcome()},1400);
+(async()=>{if(!/^https?:/.test(location.protocol)||hs.includes('local'))return;if(await refreshStore()){applyLang();route();applyGo(false)}})();
 if(hs.includes('cart')||hs.includes('promo')){if(hs.includes('promo')){code='welcome10';couponMsg='x'}renderDrawer();openDrawer()}
 if(hs.includes('co')){step='details';renderDrawer();openDrawer()}
 </script>

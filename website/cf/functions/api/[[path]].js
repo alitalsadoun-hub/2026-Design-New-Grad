@@ -258,5 +258,5 @@ export async function onRequest({ request, env, params, waitUntil }) {
       return await admin(request, env, path.slice(6), new URL(request.url));
     }
     return bad('not found', 404);
-  } catch (e) { return bad('server error', 500); }
+  } catch (e) { console.error('api error', e && e.stack || e); return bad('server error', 500); }
 }
