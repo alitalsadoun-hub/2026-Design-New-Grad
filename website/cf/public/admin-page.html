@@ -41,6 +41,13 @@ h2{font-size:clamp(32px,3.6vw,48px)}:root[dir=rtl] h1,:root[dir=rtl] h2,:root[di
 .btn.o{border:1px solid currentColor}.btn.o:hover{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
 .dark .btn.o:hover{background:var(--ivory);color:var(--black);border-color:var(--ivory)}
 
+.cdbar{background:linear-gradient(90deg,#7A2E1B,#96442A,#7A2E1B);color:#FFF4E2;text-align:center;padding:8px 12px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;letter-spacing:.04em}
+.cdbar[hidden]{display:none}.cdbar .cl{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.cdt{display:inline-flex;gap:6px;direction:ltr;font-variant-numeric:tabular-nums}.cdt span{display:inline-flex;flex-direction:column;align-items:center;min-width:42px;background:rgba(255,255,255,.14);border-radius:6px;padding:3px 6px 2px}
+.cdt b{font:700 17px/1.15 Inter,sans-serif}.cdt i{font-style:normal;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.cdbar a{color:#fff;text-decoration:underline;font-weight:600}
+.wcd{background:#96442A;color:#FFF4E2;border-radius:8px;padding:10px 12px 12px;margin:0 0 14px;text-align:center}.wcd .cl{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:6px}.wcd .cdt{justify-content:center}.wcd .cdt span{background:rgba(255,255,255,.16);min-width:54px}.wcd .cdt b{font-size:22px}
+@media(max-width:520px){.cdbar{gap:6px;padding:7px 8px}.cdbar .cl{font-size:11px;width:100%}.cdt span{min-width:38px}.cdt b{font-size:15px}}
 .ann{background:var(--black);color:var(--gold-l);font-size:12.5px;letter-spacing:.07em;text-align:center;padding:9px 12px}
 @media(max-width:700px){.ann span:nth-child(n+3){display:none}}
 .ann span+span::before{content:"·";margin-inline:14px;opacity:.6}
@@ -265,6 +272,7 @@ body.ispdp .toast{bottom:92px}.toast.on{pointer-events:auto}@media(min-width:981
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <div id="store">
 <div class="ann" id="ann"></div>
+<div class="cdbar" id="cdbar" hidden></div>
 <header><div class="wrap nav">
   <div style="display:flex;gap:18px;align-items:center"><button class="menu icbtn" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
   <ul><li class="hot"><a href="#finder" data-i18n="n_finder"></a></li><li id="navPkg" hidden><a href="#packages" data-i18n="n_pkg"></a></li><li><a href="#shop" data-i18n="n_shop"></a></li><li><a href="#brands" data-i18n="n_brands"></a></li><li><a href="#pk" data-i18n="n_pk"></a></li></ul></div>
@@ -652,7 +660,7 @@ const endTxt=()=>{const d=new Date(POPUP.end+'T12:00:00');if(lang==='ar'){const 
 function renderWelcome(){const ar=lang==='ar',ni=nicheInfo(),sr=autoRules().find(r=>r.scope&&r.scope.type==='collection'&&r.scope.value==='selective'&&['bxgy','bundle'].includes(r.type));let cards='';
  if(ni)cards+=`<div class="wo hot"><div class="wt">${ar?'عطور النيش':'Niche perfumes'}</div><div class="wb">${ar?(ni.from?'من ':'')+num(ni.price)+' دينار':(ni.from?'From ':'')+num(ni.price)+' JOD'}${ar?'':' each'}</div><div class="ws">${ar?'للعطر الواحد — مع التوصيل داخل عمّان ('+feeAr(DELIVERY_FEE)+') المجموع <b>'+num(ni.total)+' دينار</b>':'Delivery in Amman is '+DELIVERY_FEE+' JOD — <b>'+num(ni.total)+' JOD</b> in total'}</div><span class="we2">${ar?'ينتهي العرض ':'Offer ends '}${endTxt()}</span><button class="btn k" data-wgo="niche">${ar?'تسوّق عطور النيش':'Shop niche'}</button></div>`;
  if(sr){const o=offerText(sr);cards+=`<div class="wo"><div class="wt">${ar?'عطور السيلكتف':'Selective perfumes'}</div><div class="wb">${o.head}</div>${o.sub?`<div class="ws">${o.sub}</div>`:'<div class="ws"></div>'}<span class="we2">${ar?'ينتهي العرض ':'Offer ends '}${endTxt()}</span><button class="btn o" data-wgo="selective" style="color:var(--ink)">${ar?'تسوّق السيلكتف':'Shop selective'}</button></div>`}
- $('#wcard').innerHTML=`<button class="wx" id="wclose" aria-label="${ar?'إغلاق':'Close'}">×</button><div class="we">${ar?'أهلاً بك في سنترو':'Welcome to SCENTRO'}</div><h2 id="wtitle">${ar?'عرضان هذا الشهر':'Two offers right now'}</h2>${cards}<p class="wf">${ar?'الدفع عند الاستلام · توصيل لكل الأردن':'Cash on delivery · Delivery across Jordan'}</p><button class="wk" id="wcont">${ar?'تابع التصفح':'Continue browsing'}</button>`;return !!cards}
+ $('#wcard').innerHTML=`<button class="wx" id="wclose" aria-label="${ar?'إغلاق':'Close'}">×</button><div class="we">${ar?'أهلاً بك في سنترو':'Welcome to SCENTRO'}</div><h2 id="wtitle">${ar?'عرضان هذا الشهر':'Two offers right now'}</h2>${cdLeft()>0?`<div class="wcd"><span class="cl">${cdLabel()}</span>${cdTimer(cdLeft())}</div>`:''}${cards}<p class="wf">${ar?'الدفع عند الاستلام · توصيل لكل الأردن':'Cash on delivery · Delivery across Jordan'}</p><button class="wk" id="wcont">${ar?'تابع التصفح':'Continue browsing'}</button>`;return !!cards}
 function showWelcome(){if(!popupLive()||store.get('welcome',null)===todayStr())return;if(!renderWelcome())return;store.set('welcome',todayStr());track('popup','shown');ovPush('welcome');lastFocus=document.activeElement;const w=$('#welcome');w.classList.add('on');w.setAttribute('aria-hidden','false');setTimeout(()=>{const b=$('#wclose');if(b)b.focus()},60)}
 function hideWelcome(back){const w=$('#welcome');if(!w.classList.contains('on'))return;w.classList.remove('on');w.setAttribute('aria-hidden','true');if(back!==false)ovBack('welcome');if(lastFocus&&lastFocus.focus&&lastFocus!==document.body)try{lastFocus.focus()}catch{}}
 function goShop(col){track('popup','go-'+col);track('col',col);colV=col;genV='all';shown=12;renderFilters();renderBest();hideWelcome();setTimeout(()=>{location.hash='#shop';const e=$('#shop');if(e)e.scrollIntoView({behavior:'smooth'})},80)}
@@ -661,7 +669,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideWelcome()});
 function renderAnn(){const fd=RULES.find(r=>r.active&&r.type==='free_delivery'&&!r.code),of=autoRules().find(r=>r.type!=='free_delivery'),ar=lang==='ar';
  /* offers first (on a phone only the first two lines show), then the standing promises */
  $('#ann').innerHTML=(ANN[lang]?`<span>${ANN[lang].replace(/[<>&]/g,'')}</span>`:'')+(popupLive()&&nicheInfo()?`<span>${ar?'عطور النيش '+num(nicheInfo().price)+' دينار · حتى '+endTxt():'Niche perfumes '+num(nicheInfo().price)+' JOD · until '+endTxt()}</span>`:'')+(of?`<span>${offerText(of).head}</span>`:'')+`<span>${ar?'توصيل لكل مناطق الأردن':'Delivery across Jordan'}</span><span>${ar?'الدفع عند الاستلام':'Cash on delivery'}</span>`+(fd?`<span>${ar?'توصيل مجاني فوق '+num(fd.minSpend)+' دينار':'Free delivery over '+num(fd.minSpend)+' JOD'}</span>`:`<span>${fee$(ar?'التوصيل من {feeAr}':'Delivery from {fee} JOD')}</span>`)}
-function renderAll(){renderAnn();renderOffers();renderPackages();renderNotes();renderResults();renderFilters();renderBest();renderDrawer();updateCount()}
+
+/* ---- countdown to the end of the offer (end of POPUP.end, Jordan time UTC+3 for every visitor; the date is set in the dashboard) ---- */
+const cdEnd=()=>new Date(POPUP.end+'T23:59:59+03:00').getTime();
+const cdLeft=()=>popupLive()&&nicheInfo()?cdEnd()-Date.now():0;
+const cdTimer=ms=>{const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,ar=lang==='ar',L=ar?['يوم','ساعة','دقيقة','ثانية']:['days','hrs','min','sec'],P=n=>String(n).padStart(2,'0');
+ return `<span class="cdt" role="timer" aria-label="${P(d)} ${L[0]} ${P(h)} ${L[1]} ${P(m)} ${L[2]}">`+[d,h,m,x].map((v,i)=>`<span><b>${P(v)}</b><i>${L[i]}</i></span>`).join('')+'</span>'};
+const cdLabel=()=>lang==='ar'?'ينتهي عرض النيش بعد':'Niche offer ends in';
+function renderCd(){const b=$('#cdbar');if(!b)return;const ms=cdLeft();if(ms<=0){b.hidden=true;return}b.hidden=false;
+ b.innerHTML=`<span class="cl">${cdLabel()}</span>${cdTimer(ms)}<a href="#shop" data-wgo="niche">${lang==='ar'?'تسوّق النيش':'Shop niche'}</a>`;tickCd()}
+function tickCd(){const ms=cdLeft();if(ms<=0){const b=$('#cdbar');if(b)b.hidden=true;document.querySelectorAll('.wcd').forEach(e=>e.remove());return}
+ document.querySelectorAll('#cdbar .cdt,.wcd .cdt').forEach(e=>{e.outerHTML=cdTimer(ms)})}
+setInterval(tickCd,1000);
+function renderAll(){renderAnn();renderCd();renderOffers();renderPackages();renderNotes();renderResults();renderFilters();renderBest();renderDrawer();updateCount()}
 
 /* ---- offers: text comes from the dashboard rule (headline/sub) or is generated ---- */
 const autoRules=()=>RULES.filter(r=>r.active&&!r.code&&!r.quiet&&['bxgy','bundle','tiered','free_delivery','percent','amount_cart','gift'].includes(r.type));
