@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden}
+body{position:relative;font-family:Inter,sans-serif;color:#3B2A20;background:#F1E6D6}
+.a{position:absolute;left:0;right:0;text-align:center}
+.logo{top:250px;font:600 42px 'Cormorant Garamond',serif;letter-spacing:.5em;padding-left:.5em}
+.line{position:absolute;top:322px;left:517px;width:46px;height:2px;background:#B08D57}
+.h{top:340px;font:600 112px/1.02 'Cormorant Garamond',serif;color:#2B1D14}.h em{font-style:italic;color:#96442A}
+.s{top:490px;font:600 25px Inter;letter-spacing:.38em;padding-left:.38em;color:#8A6F4E}
+.g{position:absolute;top:580px;left:50px;right:50px;display:grid;grid-template-columns:repeat(4,1fr);gap:40px 18px}
+.t{text-align:center}.im{position:relative;aspect-ratio:1/1.25;border-radius:100px 100px 12px 12px;overflow:hidden;box-shadow:0 16px 36px rgba(90,60,30,.16)}
+.im img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.so{position:absolute;z-index:2;left:50%;top:56%;background:#96442A;color:#FFF4E2;font:700 14px Inter;letter-spacing:.2em;padding:7px 10px 7px 15px;border-radius:4px;white-space:nowrap;opacity:0}
+.n{font:600 22px Inter,sans-serif;margin-top:14px;white-space:nowrap}
+.f{top:1345px;font:600 56px 'Cormorant Garamond',serif;color:#2B1D14}.f2{top:1430px;font:600 23px Inter;letter-spacing:.34em;padding-left:.34em;color:#96442A}
+</style></head><body>
+<div class="a logo" id="logo">SCENTRO</div><div class="line"></div>
+<div class="a h" id="h">Just <em>sold out</em></div><div class="a s" id="s">THE REST WON'T LAST</div>
+<div class="g">
+<div class="t"><div class="im"><img src="file:///home/user/2026-Design-New-Grad/website/concept_v3/img/p50.webp"><div class="so">SOLD OUT</div></div><div class="n">A122</div></div>
+<div class="t"><div class="im"><img src="file:///home/user/2026-Design-New-Grad/website/concept_v3/img/p8.webp"><div class="so">SOLD OUT</div></div><div class="n">Divine Desire</div></div>
+<div class="t"><div class="im"><img src="file:///home/user/2026-Design-New-Grad/website/concept_v3/img/p10.webp"><div class="so">SOLD OUT</div></div><div class="n">Narcotic</div></div>
+<div class="t"><div class="im"><img src="file:///home/user/2026-Design-New-Grad/website/concept_v3/img/p7.webp"><div class="so">SOLD OUT</div></div><div class="n">Bruno Gold</div></div>
+<div class="t"><div class="im"><img src="file:///home/user/2026-Design-New-Grad/scentro/stories/src_w133.webp"><div class="so">SOLD OUT</div></div><div class="n">W133</div></div>
+<div class="t"><div class="im"><img src="file:///home/user/2026-Design-New-Grad/website/concept_v3/img/p55.webp"><div class="so">SOLD OUT</div></div><div class="n">C126</div></div>
+<div class="t"><div class="im"><img src="file:///home/user/2026-Design-New-Grad/website/concept_v3/img/p56.webp"><div class="so">SOLD OUT</div></div><div class="n">D114</div></div>
+<div class="t"><div class="im"><img src="file:///home/user/2026-Design-New-Grad/website/concept_v3/img/p61.webp"><div class="so">SOLD OUT</div></div><div class="n">H103</div></div>
+</div>
+<div class="a f" id="f">Grab yours before it’s gone</div><div class="a f2" id="f2">OFFERS END DEC 31 · OR WHEN STOCK RUNS OUT</div>
+<script>
+const C=x=>Math.min(1,Math.max(0,x)),E=x=>1-Math.pow(1-C(x),3),el=id=>document.getElementById(id);
+const ts=[...document.querySelectorAll('.t')],so=[...document.querySelectorAll('.so')],im=[...document.querySelectorAll('.im img')];
+window.setT=t=>{
+ el('logo').style.opacity=E((t-.1)/.7);el('h').style.opacity=E((t-.5)/.8);el('h').style.transform=`translateY(${(1-E((t-.5)/.8))*30}px)`;el('s').style.opacity=E((t-1.1)/.7);
+ ts.forEach((c,i)=>{const p=E((t-1.4-i*.12)/.7);c.style.opacity=p;c.style.transform=`translateY(${(1-p)*50}px)`;
+  const st=2.8+i*.55,q=C((t-st)/.28),ease=1-Math.pow(1-q,3),sc=1.9-.9*ease,rot=-8;
+  so[i].style.opacity=q>0?Math.min(1,q*3):0;so[i].style.transform=`translate(-50%,-50%) rotate(${rot}deg) scale(${sc})`;
+  const d=C((t-st-.15)/.4);im[i].style.filter=`grayscale(${.6*d}) brightness(${1+.02*d}) opacity(${1-.12*d})`});
+ el('f').style.opacity=E((t-7.6)/.8);el('f2').style.opacity=E((t-8.3)/.8)}
+</script></body></html>
