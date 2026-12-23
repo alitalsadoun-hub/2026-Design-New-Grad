@@ -11,5 +11,7 @@ A('greeting is first',full.startsWith('مرحباً سنترو'));
 A('no note -> no note line',!/ملاحظة/.test(O.delivery({...o,customer:{...o.customer,note:''}})));
 A('+962 / 962 / 0 phone forms all become 07XXXXXXXX',['962791234567','+962791234567','0791234567','791234567'].every(p=>O.phone(p)==='0791234567'));
 {const w=O.build(o,{greeting:'مرحباً سنترو 👋',noDelivery:true});A('WhatsApp version (noDelivery): order only, no delivery-company block',/الإجمالي شامل التوصيل: 38 دينار \(الدفع عند الاستلام\)$/.test(w)&&!/لشركة التوصيل|الهاتف:|━━/.test(w),w)}
+A('total discount line shows the full saving',/🎉 إجمالي الخصم: 10 دينار/.test(parts[0]));
+A('no discount -> no total line',!/إجمالي الخصم/.test(O.build({...o,applied:[]})));
 A('gift line',/\(هدية\)/.test(O.build({...o,gifts:[{name:'Sun Kiss Body Mist'}]})));
 console.log(fail?fail+' FAILED':'all passed');process.exit(fail?1:0)
