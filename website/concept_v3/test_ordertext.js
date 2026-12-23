@@ -10,5 +10,6 @@ A('delivery block is the tail of the full message, ready to copy',full.endsWith(
 A('greeting is first',full.startsWith('مرحباً سنترو'));
 A('no note -> no note line',!/ملاحظة/.test(O.delivery({...o,customer:{...o.customer,note:''}})));
 A('+962 / 962 / 0 phone forms all become 07XXXXXXXX',['962791234567','+962791234567','0791234567','791234567'].every(p=>O.phone(p)==='0791234567'));
+{const w=O.build(o,{greeting:'مرحباً سنترو 👋',noDelivery:true});A('WhatsApp version (noDelivery): order only, no delivery-company block',/الإجمالي شامل التوصيل: 38 دينار \(الدفع عند الاستلام\)$/.test(w)&&!/لشركة التوصيل|الهاتف:|━━/.test(w),w)}
 A('gift line',/\(هدية\)/.test(O.build({...o,gifts:[{name:'Sun Kiss Body Mist'}]})));
 console.log(fail?fail+' FAILED':'all passed');process.exit(fail?1:0)

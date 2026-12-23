@@ -643,7 +643,7 @@ const SNAP={};const snap=id=>{const p=PRODUCTS[id];if(p)SNAP[id]={name:p.name,ki
 function normOrder(o){const sn=id=>SNAP[id]||{name:pn(id),kind:(PRODUCTS[id]||{}).collection,orig:''};
  return{no:o.no,customer:o.customer,lines:o.lines.map(l=>({...sn(l.pid),qty:l.qty,net:l.net})),gifts:(o.gifts||[]).map(g=>({name:sn(g).name})),applied:o.applied||[],discount:o.discount,delivery:o.delivery,total:o.total}}
 /* the text the customer sends on WhatsApp: same format as the e-mail (order for the owner + a block to copy for the delivery company) */
-function orderText(o){return OrderText.build(normOrder(o),{greeting:'مرحباً سنترو 👋'})}
+function orderText(o){return OrderText.build(normOrder(o),{greeting:'مرحباً سنترو 👋',noDelivery:true})}
 const waLink=(num,text)=>`https://wa.me/${num}?text=${encodeURIComponent(text)}`;
 function placeOrderLocal(customer){const q=quote();Object.keys(cart).forEach(snap);q.gifts.forEach(snap);const no='SC-'+Math.floor(10000+Math.random()*89999);
  const o={no,at:new Date().toISOString(),status:'new',customer:{...customer,phone:normPhone(customer.phone)},lines:q.lines.map(l=>({pid:l.pid,qty:l.qty,net:l.net})),gifts:q.gifts,applied:q.applied.map(a=>({name:a.name,amount:a.amount})),subtotal:q.subtotal,discount:q.discount,delivery:q.delivery,total:q.total,code:q.couponOk?code:''};

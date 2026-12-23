@@ -20,8 +20,8 @@ const {chromium}=require('playwright');const BASE=process.env.BASE||'http://loca
   const done=await p.innerText('#dbody');A(label+': confirmation shown with order number',/SC-\d{5}/.test(done),done.slice(0,120));
   const no=(done.match(/SC-\d{5}/)||[])[0];
   await p.screenshot({path:`shots/order_done_${label.replace(' ','_')}.png`});
-  const wa=await p.getAttribute('.btn.wa2','href');{const wt=decodeURIComponent(wa.split('text=')[1]||'');const phoneTail=label.includes('AR')?'0797777777':'0796666666';A(label+': WhatsApp text = order for the owner + a copy block for the delivery company',/طلب جديد SC-\d{5}/.test(wt)&&/لشركة التوصيل/.test(wt)&&wt.includes('الهاتف: '+phoneTail)&&/المبلغ شامل التوصيل: 53 دينار/.test(wt)&&/المنطقة: عمّان/.test(wt),wt)}
-  A(label+': WhatsApp confirm link prefilled',wa.startsWith('https://wa.me/962797906211?text=')&&decodeURIComponent(wa).includes('UI Tester'));
+  const wa=await p.getAttribute('.btn.wa2','href');{const wt=decodeURIComponent(wa.split('text=')[1]||'');const phoneTail=label.includes('AR')?'0797777777':'0796666666';A(label+': WhatsApp text = order only (NO delivery-company block; that goes by e-mail)',/طلب جديد SC-\d{5}/.test(wt)&&!/لشركة التوصيل/.test(wt)&&!wt.includes('الهاتف: ')&&/الإجمالي شامل التوصيل: 53 دينار/.test(wt),wt)}
+  A(label+': WhatsApp confirm link prefilled',wa.startsWith('https://wa.me/962797906211?text=')&&/SC-\d{5}/.test(decodeURIComponent(wa)));
   const o=(await ad('orders','GET')).orders.find(x=>x.no===no);A(label+': order is saved on the server',!!o&&o.customer.name==='UI Tester'&&o.lines.length===2);
   A(label+': no JS errors',errs.length===0,errs.join('|'));await c.close()}
  // --- dashboard in the browser

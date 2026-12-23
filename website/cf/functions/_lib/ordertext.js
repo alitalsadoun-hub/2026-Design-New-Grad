@@ -25,7 +25,7 @@
       ...(disc.length ? ['الخصم: ' + disc.join(' · ')] : []),
       'التوصيل: ' + n(o.delivery) + ' دينار',
       'الإجمالي شامل التوصيل: ' + n(o.total) + ' دينار (الدفع عند الاستلام)',
-      '', LINE, '📦 لشركة التوصيل (انسخ من هون):', delivery(o)
+      ...(opts.noDelivery ? [] : ['', LINE, '📦 لشركة التوصيل (انسخ من هون):', delivery(o)])
     ].join('\n');
   }
   const api = { build, delivery, phone, area, KIND, GOV_AR };
