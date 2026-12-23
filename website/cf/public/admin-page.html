@@ -492,12 +492,12 @@ body.ispdp .toast{bottom:92px}.toast.on{pointer-events:auto}@media(min-width:981
     opts = opts || {};
     const items = o.lines.map(l => `• ${l.name}${KIND[l.kind] || l.orig ? ' (' + [KIND[l.kind], l.orig].filter(Boolean).join(' — ') + ')' : ''} × ${l.qty} — ${n(l.net)} دينار`)
       .concat((o.gifts || []).map(g => `• ${g.name} (هدية) × 1 — 0 دينار`));
-    const disc = (o.applied || []).filter(a => !a.delivery && a.type !== 'gift').map(a => `${a.name} (−${n(a.amount)})`);
+    const disc = (o.applied || []).filter(a => !a.delivery && a.type !== 'gift').map(a => a.name);
     const saved = (o.applied || []).filter(a => !a.delivery && a.type !== 'gift').reduce((t, a) => t + (+a.amount || 0), 0);
     return [
       (opts.greeting ? opts.greeting + '\n' : '') + '🛍 طلب جديد ' + o.no,
       '', 'الطلب:', ...items,
-      ...(disc.length ? ['الخصم: ' + disc.join(' · '), '🎉 إجمالي الخصم: ' + n(saved) + ' دينار'] : []),
+      ...(disc.length ? ['🎉 إجمالي الخصم: ' + n(saved) + ' دينار (' + disc.join(' · ') + ')'] : []),
       'التوصيل: ' + n(o.delivery) + ' دينار',
       'الإجمالي شامل التوصيل: ' + n(o.total) + ' دينار (الدفع عند الاستلام)',
       ...(opts.noDelivery ? [] : ['', LINE, '📦 لشركة التوصيل (انسخ من هون):', delivery(o)])
