@@ -1,7 +1,7 @@
 # Synthesised sound effects (no samples, no music) + voice-over mix.  python3 sfx.py <ep> <dur> <vo.wav 44.1k mono> <out.wav>
 import sys,numpy as np,wave
 from scipy.signal import butter,sosfilt
-ep=int(sys.argv[1]);dur=float(sys.argv[2]);sr=44100;N=int(dur*sr);fx=np.zeros(N);rng=np.random.default_rng(ep)
+VO=0;ep=int(sys.argv[1]);dur=float(sys.argv[2]);sr=44100;N=int(dur*sr);fx=np.zeros(N);rng=np.random.default_rng(ep)
 def bp(x,lo,hi): return sosfilt(butter(2,[lo,hi],'band',fs=sr,output='sos'),x)
 def T(d): return np.arange(int(d*sr))/sr
 def add(s,t,g):
@@ -15,9 +15,18 @@ def glass(t,g=.22):
 def thud(t,g=.6): l=T(.3);add(np.sin(2*np.pi*(62*l+4*(1-np.exp(-l*28))))*np.exp(-l*15),t,g)
 def rub(a,b,g=.3): l=T(b-a);add(bp(rng.normal(size=len(l)),500,2600)*(np.abs(np.cos(l*15))**1.5)*np.minimum(1,l*12),a,g)
 if ep==1:
-    rub(0,2.2);thud(2.25);swish(3.4,.14,1.4,300,1800);swish(5.1,.12,1.2,300,1800);click(7.32);spray(7.5,.5);swish(9.45)
-    for t,f in((10.52,470),(11.32,560),(12.13,660)): pop(t,f)
-    swish(12.93);glass(13.15);swish(16.85,.2);glass(18.0,.16)
+    VO=.3
+    rub(0,.34,.5);thud(.34,.9);swish(.4,.3,1.6,600,6000)
+    l=T(.62);add(bp(rng.normal(size=len(l)),400,5000)*(l/.62)**2*(.5+.5*np.sign(np.sin(l*150))),2.78,.35)   # rewind
+    pop(3.45,300,.4);click(3.46,.35);click(4.1,.45);spray(4.15,.6,.8)
+    for i in range(6): pop(4.92+i*.09,900+i*70,.13)
+    thud(6.22,.9);rub(6.4,7.9,.38);swish(7.9,.28,1.1,900,7000);swish(9.25,.34,.8,700,7000)
+    swish(10.1,.4,.3);glass(11.65,.3)
+    for t in(12.1,12.92,13.88): click(t,.45);glass(t+.05,.1)
+    swish(15.1,.25,1,300,2200);swish(16.8,.3)
+    for i in range(9): pop(16.95+i*.045,500+i*45,.1)
+    for i in range(13): click(17.72+i*.058,.2)
+    click(19.03,.5);glass(19.08,.28);swish(20.1,.4,.5)
 if ep==2:
     pop(0.05,420,.25);pop(1.3,560,.25)
     for t in(2.58,6.42,9.95,13.6): swish(t,.3);pop(t+.18,480,.3);glass(t+.5,.13)
@@ -28,5 +37,5 @@ if ep==3:
     for i,t in enumerate((7.3,7.75,8.2)): pop(t,640-i*120,.28)
     swish(9.2,.14,1,300,1800);swish(12.08);spray(12.5,.4);click(14.2,.3);swish(16.05);glass(16.3);swish(19.88,.2);click(20.1,.3)
 w=wave.open(sys.argv[3]);v=np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768;v=v/np.abs(v).max()*.85
-mix=fx*.42;n=min(N,len(v));mix[:n]+=v[:n];f=int(.25*sr);mix[-f:]*=np.linspace(1,0,f);mix=np.tanh(mix*1.05)
+mix=fx*.42;o=int(VO*sr);n=min(N-o,len(v));mix[o:o+n]+=v[:n];f=int(.03*sr);mix[-f:]*=np.linspace(1,0,f);mix=np.tanh(mix*1.05)
 o=wave.open(sys.argv[4],'wb');o.setnchannels(1);o.setsampwidth(2);o.setframerate(sr);o.writeframes((mix/np.abs(mix).max()*.9*32767).astype('<i2').tobytes())
