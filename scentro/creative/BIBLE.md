@@ -30,3 +30,8 @@ Hook (0-2 s) → situation/problem (2-8 s) → perfume reveal as the solution (8
 
 ## Approval flow
 Strategist idea → scriptwriter (script + dialogue) → brand-guard (facts/compliance) → director (shot list + build) → owner review → owner posts.
+
+## Modesty rule (owner, 25/12) - applies to every video
+- Never show a woman's hair, face, shoulders, chest or body, in photos or drawings. At most a hand/wrist with a long sleeve, or a tight crop of the neck only.
+- If a scene needs a head or neck: use a neat, well-dressed man (illustrated is fine), with a men's bottle. For women's perfumes show the bottle, ingredients or a hand, never the woman.
+- The word "ريحة" is not used in customer-facing text; series name is "مدرسة العطور". No music: voice-over and sound effects. Every Reel ends with scentrojo.com. MAD's spray pump is black.
