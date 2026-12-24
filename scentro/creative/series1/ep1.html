@@ -3,7 +3,7 @@
 <style>*{margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
 // Episode 1 v3. All times are video seconds; the voice-over starts at VO.
 const VO=.3,cv=document.getElementById('c'),x=cv.getContext('2d'),W=1080,H=1920;window.DUR=20.7;
-const IMG='../../../website/concept_v3/img/',I={},src={arm:'assets/arm_cut.png',b:'assets/c_j101.png'};
+const IMG='../../../website/concept_v3/img/',I={},src={arm:'assets/arm_draw.png',b:'assets/c_j101.png'};
 ['p26','p5','p1','p9','p12','p14','p15','p19','p25'].forEach(n=>src[n]=IMG+n+'.webp');
 for(const k in src){I[k]=new Image();I[k].src=src[k]}
 const C=v=>Math.max(0,Math.min(1,v)),E=v=>1-Math.pow(1-C(v),3),IO=v=>{v=C(v);return v*v*(3-2*v)},L=(a,b,k)=>a+(b-a)*k,R=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
@@ -75,9 +75,10 @@ function man(){const sk=x.createLinearGradient(270,300,790,700);sk.addColorStop(
  x.fill(new Path2D('M470 958C400 990 240 1030 180 1120C130 1200 110 1330 104 1500L1010 1500C1004 1330 980 1190 910 1110C850 1050 760 1010 716 950Z'));x.restore();
  x.fillStyle='#FFFDF7';x.fill(new Path2D('M722 900C650 960 560 985 500 968L470 1060C560 1100 690 1060 760 960Z'));x.fill(new Path2D('M506 930C488 950 474 985 462 1070L400 1000C440 975 480 955 506 930Z'));
  x.strokeStyle='rgba(120,80,50,.45)';x.lineWidth=4;x.stroke(new Path2D('M470 1060C560 1100 690 1060 760 960M462 1070C450 1200 446 1350 446 1500'));}
-function G(t){RED();if(t<13.88){const k=IO((t-12.75)/.3),z=L(1.5,1.75,k)*(1+.05*(t-12.1)/1.8),cx=L(560,640,k),cy=L(800,600,k),Y=L(1130,1080,k),e=1-E((t-12.1)/.25);
-  x.save();x.translate(540+e*900,Y);x.scale(z,z);x.translate(-cx,-cy);man();x.restore();const q=(X,Yy)=>[540+e*900+(X-cx)*z,Y+(Yy-cy)*z];
-  if(t<12.92){glint(...q(604,868),t-12.18);type(t,[[['عالرقبة',11.84,1]]],{s:150,end:12.92})}else{glint(...q(688,628),t-13);type(t,[[['ورا',12.64],['الأذن',12.96,1]]],{s:150})}}
+function G(t){RED();if(t<13.88){const k=IO((t-12.75)/.3),z=L(2.2,2.35,k)*(1+.04*(t-12.1)/1.8),cx=L(604,688,k),cy=L(868,628,k),X=L(565,560,k),Y=L(770,960,k),e=1-E((t-12.1)/.25);
+  // framed on jaw, ear and neck only: eyes and nose stay outside the picture
+  x.save();x.translate(X+e*900,Y);x.scale(z,z);x.translate(-cx,-cy);man();x.restore();
+  if(t<12.92){glint(X+e*900,Y,t-12.18);type(t,[[['عالرقبة',11.84,1]]],{s:150,y:1210,hi:'#96442A',sh:0,end:12.86})}else{glint(X,Y,t-13);type(t,[[['ورا',12.64],['الأذن',12.96,1]]],{s:140})}}
  else{const u=t-13.88;cam(1.1+u*.06,540,1130,()=>wrist(1.95));glint(560,1140,u-.05);type(t,[[['عالرسغ',13.6,1]]],{s:150})}}
 function Hh(t){const u=t-14.75,k=IO((u-.35)/1.1),z=L(4.1,2.36,k),cx=L(590,425,k),cy=L(462,414,k);x.save();x.translate(540,960);x.rotate(L(-.09,0,k));x.scale(z*1.0,z);x.drawImage(I.p26,-cx,-cy);x.restore();if(k<1){}
  const g=x.createLinearGradient(0,1050,0,1920);g.addColorStop(0,'rgba(60,22,8,0)');g.addColorStop(.6,'rgba(60,22,8,.72)');g.addColorStop(1,'rgba(60,22,8,.9)');x.fillStyle=g;x.fillRect(0,1050,W,870);
@@ -93,6 +94,6 @@ function Card(t){const u=t-16.8;x.fillStyle='#F3E8D6';x.fillRect(0,0,W,H);const 
 window.setT=t=>{x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,W,H);
  t<2.78?A(t):t<3.4?rewind(t):t<4.9?B(t):t<6.1?Cc(t):t<7.95?D(t):t<10.1?Ee(t):t<12.1?F(t):t<14.75?G(t):t<16.8?Hh(t):Card(t);
  x.globalAlpha=1;if(t<16.8){const v=x.createRadialGradient(540,960,700,540,960,1200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=v;x.fillRect(0,0,W,H);
- x.save();x.font="600 34px 'IBM Plex Sans Arabic'";x.direction='rtl';x.textAlign='center';x.fillStyle='rgba(255,246,232,.85)';x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=10;x.fillText('مدرسة العطور',540,282);x.restore()}
+ x.save();x.font="600 34px 'IBM Plex Sans Arabic'";x.direction='rtl';x.textAlign='center';x.fillStyle='rgba(255,246,232,.85)';x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=10;if(t>.95)x.fillText('مدرسة العطور',540,282);x.restore()}
  const o=Math.floor(t*24);const ox=-Math.floor(R(o)*299),oy=-Math.floor(R(o+5)*299);for(let a=ox;a<W;a+=300)for(let b=oy;b<H;b+=300)x.drawImage(grain,a,b)};
 </script></body></html>

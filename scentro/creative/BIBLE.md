@@ -35,3 +35,4 @@ Strategist idea → scriptwriter (script + dialogue) → brand-guard (facts/comp
 - Never show a woman's hair, face, shoulders, chest or body, in photos or drawings. At most a hand/wrist with a long sleeve, or a tight crop of the neck only.
 - If a scene needs a head or neck: use a neat, well-dressed man (illustrated is fine), with a men's bottle. For women's perfumes show the bottle, ingredients or a hand, never the woman.
 - The word "ريحة" is not used in customer-facing text; series name is "مدرسة العطور". No music: voice-over and sound effects. Every Reel ends with scentrojo.com. MAD's spray pump is black.
+- Style (owner, 25/12): people are always ILLUSTRATED (hands: series1/draw_arm.py, man: man() in ep1.html), never mixed with photo people. Show only part of the man (jaw, ear, neck), no eyes. Bottles and ingredients stay real photos.
