@@ -38,7 +38,7 @@ function A(t){ // cold open: rub -> freeze -> burst
  cam(1+.05*C(t/2.8)+(u>0?.07*Math.exp(-u*7):0),540,1150,()=>{pair(i=>Math.sin((Math.min(t,f)-(t<f?i*.009:0))*24+.6)*80);
   if(u>0){for(let i=0;i<330;i++){const a=-Math.PI/2+(R(i)-.5)*2.5,v=(200+R(i+500)*760)*(1-Math.exp(-u*2.1)),X=560+Math.cos(a)*v+(R(i+90)-.5)*260,Y=1130+Math.sin(a)*v;P(X,Y,i%9?5+R(i+7)*8:70+R(i)*90,(i%9?.95:.3)*C(u*12)*(1-C((u-1.5)/1.2)*.7))}}});x.restore();
  if(u>0&&u<.09){x.fillStyle=`rgba(255,240,215,${.75*(1-u/.09)})`;x.fillRect(0,0,W,H)}
- if(t<.95){const k=C((t-.3)/.09);if(k>0)type(9,[[['وقّف!',0,1]]],{s:250*(1.35-.35*E(k)),y:300})}else type(t,[[['ضيّعت',.76],['أحلى',1.2,1],['لحظة',1.52,1]],[['بالعطر.',1.87]]],{s:122})}
+ if(t<.95){const k=C((t-.3)/.09);if(k>0)type(9,[[['وقّف!',0,1]]],{s:250*(1.35-.35*E(k)),y:300})}else type(t,[[['ضيّعت',.83],['أحلى',1.34,1],['لحظة',1.71,1]],[['بالعطر.',2.07]]],{s:122})}
 function rewind(t){const k=(t-2.78)/.62;A(Math.max(.02,2.6*(1-IO(k))*.999));for(let i=0;i<16;i++){const h=40+R(i+Math.floor(t*24)*7)*90,y=R(i*3+Math.floor(t*24)*13)*H,d=(R(i+Math.floor(t*24))-.5)*190;x.drawImage(cv,0,y,W,h,d,y,W,h)}
  x.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<H;y+=8)x.fillRect(0,y,W,3);x.fillStyle='rgba(30,8,4,.45)';x.fillRect(0,0,W,H);
  x.fillStyle='#fff';[430,560].forEach(X=>{x.beginPath();x.moveTo(X+110,850);x.lineTo(X,930);x.lineTo(X+110,1010);x.fill()});type(9,[[['نرجع',0],['شوي…',0]]],{y:1080,s:110})}
