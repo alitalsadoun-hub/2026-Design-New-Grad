@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Niche sale countdown story, 13s. ?v=2days (post Dec 29-30) or ?v=lastday (post Dec 31). Frames are driven by window.setT(t). -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden}
+body{position:relative;font-family:Inter,sans-serif;color:#2B1D14;background:radial-gradient(ellipse at 50% 30%,#FBF5EA 0,#F3E8D6 55%,#E9DAC2 100%)}
+.a{position:absolute;left:0;right:0;text-align:center}
+.serif{font-family:'Cormorant Garamond',serif;font-weight:600}
+em{font-style:italic;color:#96442A}
+.lab{font-weight:600;letter-spacing:.34em;padding-left:.34em}
+#dial{position:absolute;left:190px;top:0;width:700px;height:700px;transform-origin:50% 50%}
+#dial svg{position:absolute;inset:0;width:100%;height:100%}
+#num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#num b{font:700 330px/.8 'Cormorant Garamond',serif;font-variant-numeric:lining-nums;color:#96442A}
+#num b.w{font-size:215px;font-style:italic;font-weight:600}#num b.w+span{font-size:62px;letter-spacing:.34em;padding-left:.34em}
+#logo{top:262px;font-size:38px;letter-spacing:.5em;padding-left:.5em}
+#num span{font-weight:700;font-size:40px;letter-spacing:.18em;padding-left:.18em;margin-top:44px}
+#t1{top:1200px;font-size:128px;line-height:1}
+#t2{top:1360px;font-size:32px;color:#7A5F40}
+.sc{position:absolute;inset:0;opacity:0}
+.arch{position:absolute;left:150px;top:520px;width:780px;height:780px;border-radius:390px 390px 22px 22px;overflow:hidden;box-shadow:0 24px 54px rgba(90,60,30,.24)}
+.ph{width:100%;height:100%;background-size:cover;background-position:50% 50%}
+.nm{top:1325px;font-size:88px;line-height:1}
+.tg{top:1430px;font-size:26px;color:#7A5F40}
+.pr{top:1484px;display:flex;justify-content:center;align-items:baseline;gap:12px;color:#96442A}
+.pr b{font-weight:800;font-size:88px;line-height:1;letter-spacing:-.04em}.pr i{font-style:normal;font-weight:700;font-size:34px}.pr s{font-weight:500;font-size:36px;color:#7A5F40;margin-left:16px}
+#end{position:absolute;inset:0;opacity:0}
+#e1{top:850px;font-size:124px;line-height:1}
+#e2{top:1000px;display:flex;justify-content:center;align-items:baseline;gap:14px;color:#96442A}#e2 b{font-weight:800;font-size:112px;line-height:1;letter-spacing:-.04em}#e2 i{font-style:normal;font-weight:700;font-size:38px}
+#e3{top:1150px;font-size:36px;font-weight:700}
+</style></head><body>
+<div class="a serif" id="logo">SCENTRO</div><div id="dial"><svg viewBox="-350 -350 700 700" id="svg"></svg><div id="num"></div></div>
+<div class="a serif" id="t1">Niche <em>Sale</em></div><div class="a lab" id="t2"></div>
+<div id="scs"></div>
+<div id="end"><div class="a serif" id="e1">Niche <em>Sale</em></div><div class="a" id="e2"><b>30</b><i>JOD EACH</i></div><div class="a" id="e3"></div></div>
+<script>
+const last=new URLSearchParams(location.search).get('v')==='lastday';
+const el=id=>document.getElementById(id);
+el('num').innerHTML=last?'<b class="w">Last</b><span>DAY</span>':'<b>2</b><span>DAYS LEFT</span>';
+el('t2').textContent=last?'ENDS TONIGHT':'ENDS DECEMBER 31';
+el('e3').textContent=last?'Ends tonight, 11:59 PM':'Ends December 31, 11:59 PM';
+const P=[[9,'Rouge','FLORAL · WOODY',72],[4,'New York Night','FRUITY · SWEET',55],[19,'Gumin','CITRUS · WOODY',48],[12,'Detox','FLORAL · FRUITY',48]];
+el('scs').innerHTML=P.map(p=>`<div class="sc"><div class="arch"><div class="ph" style="background-image:url(../../../website/concept_v3/img/p${p[0]}.webp)"></div></div><div class="a serif nm">${p[1]}</div><div class="a lab tg">${p[2]}</div><div class="a pr"><b>30</b><i>JOD</i><s>${p[3]}</s></div></div>`).join('');
+let g='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,q=i%5==0,r=q?296:308;g+=`<line class="k" x1="${Math.sin(a)*r}" y1="${-Math.cos(a)*r}" x2="${Math.sin(a)*330}" y2="${-Math.cos(a)*330}" stroke-width="${q?7:4}" stroke-linecap="round"/>`}
+el('svg').innerHTML=g+'<circle id="dot" r="13" fill="#96442A"/>';
+const K=[...document.querySelectorAll('.k')],S=[...document.querySelectorAll('.sc')];
+const C=x=>Math.min(1,Math.max(0,x)),E=x=>1-Math.pow(1-C(x),3),IO=x=>{x=C(x);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
+const T0=2.6,D=1.7,TE=T0+P.length*D,DUR=13;window.DUR=DUR;
+window.setT=t=>{
+ // dial: big in the opening, small above the perfumes, medium on the end card
+ const a=IO((t-T0+.6)/.6),b=IO((t-TE+.25)/.6);
+ const cy=mix(mix(790,390,a),560,b),s=mix(mix(1,.33,a),.68,b);
+ el('dial').style.transform=`translateY(${cy-350}px) scale(${s})`;
+ // the ring drains once over the whole video, ticking 5 marks per second
+ const pr=Math.floor(t*5)/(DUR*5),gone=Math.round(pr*60);
+ K.forEach((k,i)=>k.setAttribute('stroke',i<gone?'#DDCBB0':'#96442A'));
+ const an=gone*6*Math.PI/180;el('dot').setAttribute('cx',Math.sin(an)*272);el('dot').setAttribute('cy',-Math.cos(an)*272);
+ el('num').style.transform=`scale(${1+.035*Math.exp(-6*(t%1))})`;
+ const o=1-C((t-T0+.6)/.3);el('t1').style.opacity=o;el('t2').style.opacity=o;el('logo').style.opacity=Math.max(o,C((t-TE-.2)/.4));
+ S.forEach((x,i)=>{const l=t-T0-i*D,n=E(l/.4),out=1-C((l-(D-.2))/.2);x.style.opacity=l<0?0:n*out;x.style.transform=`translateX(${(1-n)*70}px)`;x.querySelector('.ph').style.transform=`scale(${1.12-.08*C(l/D)})`});
+ const e=E((t-TE)/.6);el('end').style.opacity=e;el('end').style.transform=`translateY(${(1-e)*30}px)`};
+setT(0);
+</script></body></html>
