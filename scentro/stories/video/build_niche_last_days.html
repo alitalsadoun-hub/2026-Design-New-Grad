@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8">
-<!-- Niche sale countdown story, 13s. ?v=2days (post Dec 29-30) or ?v=lastday (post Dec 31). Frames are driven by window.setT(t). -->
+<!-- Niche sale countdown story, 15s. ?v=2days (post Dec 29-30) or ?v=lastday (post Dec 31). Frames are driven by window.setT(t). -->
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden}
 body{position:relative;font-family:Inter,sans-serif;color:#2B1D14;background:radial-gradient(ellipse at 50% 30%,#FBF5EA 0,#F3E8D6 55%,#E9DAC2 100%)}
@@ -17,21 +17,25 @@ em{font-style:italic;color:#96442A}
 #t1{top:1200px;font-size:128px;line-height:1}
 #t2{top:1360px;font-size:32px;color:#7A5F40}
 .sc{position:absolute;inset:0;opacity:0}
-.arch{position:absolute;left:150px;top:520px;width:780px;height:780px;border-radius:390px 390px 22px 22px;overflow:hidden;box-shadow:0 24px 54px rgba(90,60,30,.24)}
+.arch{position:absolute;left:210px;top:445px;width:660px;height:660px;border-radius:330px 330px 22px 22px;overflow:hidden;box-shadow:0 24px 54px rgba(90,60,30,.24)}
 .ph{width:100%;height:100%;background-size:cover;background-position:50% 50%}
-.nm{top:1325px;font-size:88px;line-height:1}
-.tg{top:1430px;font-size:26px;color:#7A5F40}
-.pr{top:1484px;display:flex;justify-content:center;align-items:baseline;gap:12px;color:#96442A}
+.nm{top:1122px;font-size:88px;line-height:1}
+.tg{top:1222px;font-size:26px;color:#7A5F40}
+.pr{top:1268px;display:flex;justify-content:center;align-items:baseline;gap:12px;color:#96442A}
 .pr b{font-weight:800;font-size:88px;line-height:1;letter-spacing:-.04em}.pr i{font-style:normal;font-weight:700;font-size:34px}.pr s{font-weight:500;font-size:36px;color:#7A5F40;margin-left:16px}
+#more{position:absolute;inset:0;opacity:0}#m1{top:432px;font-size:92px;line-height:1}#m2{top:540px;font-size:24px;color:#7A5F40}
+#grid{position:absolute;left:103px;top:600px;width:874px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;transform-origin:50% 45%}
+.g{height:182px;border-radius:24px;overflow:hidden;background:#EFDCC3;box-shadow:0 8px 20px rgba(90,60,30,.16)}.g div{width:100%;height:100%;background-repeat:no-repeat}
 #end{position:absolute;inset:0;opacity:0}
 #e1{top:850px;font-size:124px;line-height:1}
-#e2{top:1000px;display:flex;justify-content:center;align-items:baseline;gap:14px;color:#96442A}#e2 b{font-weight:800;font-size:112px;line-height:1;letter-spacing:-.04em}#e2 i{font-style:normal;font-weight:700;font-size:38px}
-#e3{top:1150px;font-size:36px;font-weight:700}
+#e0{top:990px;font-size:26px;color:#7A5F40}#e2{top:1050px;display:flex;justify-content:center;align-items:baseline;gap:14px;color:#96442A}#e2 b{font-weight:800;font-size:112px;line-height:1;letter-spacing:-.04em}#e2 i{font-style:normal;font-weight:700;font-size:38px}
+#e3{top:1190px;font-size:36px;font-weight:700}
 </style></head><body>
 <div class="a serif" id="logo">SCENTRO</div><div id="dial"><svg viewBox="-350 -350 700 700" id="svg"></svg><div id="num"></div></div>
 <div class="a serif" id="t1">Niche <em>Sale</em></div><div class="a lab" id="t2"></div>
 <div id="scs"></div>
-<div id="end"><div class="a serif" id="e1">Niche <em>Sale</em></div><div class="a" id="e2"><b>30</b><i>JOD EACH</i></div><div class="a" id="e3"></div></div>
+<div id="more"><div class="a serif" id="m1">And many <em>more</em></div><div class="a lab" id="m2">ALL NICHE PERFUMES</div><div id="grid"></div></div>
+<div id="end"><div class="a serif" id="e1">Niche <em>Sale</em></div><div class="a lab" id="e0">ALL NICHE PERFUMES</div><div class="a" id="e2"><b>30</b><i>JOD EACH</i></div><div class="a" id="e3"></div></div>
 <script>
 const last=new URLSearchParams(location.search).get('v')==='lastday';
 const el=id=>document.getElementById(id);
@@ -40,15 +44,19 @@ el('t2').textContent=last?'ENDS TONIGHT':'ENDS DECEMBER 31';
 el('e3').textContent=last?'Ends tonight, 11:59 PM':'Ends December 31, 11:59 PM';
 const P=[[9,'Rouge','FLORAL · WOODY',72],[4,'New York Night','FRUITY · SWEET',55],[19,'Gumin','CITRUS · WOODY',48],[12,'Detox','FLORAL · FRUITY',48]];
 el('scs').innerHTML=P.map(p=>`<div class="sc"><div class="arch"><div class="ph" style="background-image:url(../../../website/concept_v3/img/p${p[0]}.webp)"></div></div><div class="a serif nm">${p[1]}</div><div class="a lab tg">${p[2]}</div><div class="a pr"><b>30</b><i>JOD</i><s>${p[3]}</s></div></div>`).join('');
+// the other niche perfumes in the store; [id, background-size, position] zooms the three photos with a different framing
+const M=[[1],[25],[2],[14],[3],[15],[18],[5],[13],[26],[22,'140%','0% 88%',1],[6],[16],[21],[11,'165%','66% 40%'],[23,'150%','88% 88%']];
+el('grid').innerHTML=M.map(m=>`<div class="g"><div style="background-image:url(../../../website/concept_v3/img/p${m[0]}.webp);background-size:${m[1]||'122%'};background-position:${m[2]||'50% 52%'}${m[3]?';mix-blend-mode:multiply':''}"></div></div>`).join('');
+const G=[...document.querySelectorAll('.g')];
 let g='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,q=i%5==0,r=q?296:308;g+=`<line class="k" x1="${Math.sin(a)*r}" y1="${-Math.cos(a)*r}" x2="${Math.sin(a)*330}" y2="${-Math.cos(a)*330}" stroke-width="${q?7:4}" stroke-linecap="round"/>`}
 el('svg').innerHTML=g+'<circle id="dot" r="13" fill="#96442A"/>';
 const K=[...document.querySelectorAll('.k')],S=[...document.querySelectorAll('.sc')];
 const C=x=>Math.min(1,Math.max(0,x)),E=x=>1-Math.pow(1-C(x),3),IO=x=>{x=C(x);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
-const T0=2.6,D=1.7,TE=T0+P.length*D,DUR=13;window.DUR=DUR;
+const T0=2.6,D=1.6,TM=T0+P.length*D,TE=TM+3,DUR=15;window.DUR=DUR;
 window.setT=t=>{
  // dial: big in the opening, small above the perfumes, medium on the end card
- const a=IO((t-T0+.6)/.6),b=IO((t-TE+.25)/.6);
- const cy=mix(mix(790,390,a),560,b),s=mix(mix(1,.33,a),.68,b);
+ const a=IO((t-T0+.6)/.6),b=IO((t-TE+.03)/.5);
+ const cy=mix(mix(790,318,a),560,b),s=mix(mix(1,.3,a),.68,b);
  el('dial').style.transform=`translateY(${cy-350}px) scale(${s})`;
  // the ring drains once over the whole video, ticking 5 marks per second
  const pr=Math.floor(t*5)/(DUR*5),gone=Math.round(pr*60);
@@ -57,6 +65,10 @@ window.setT=t=>{
  el('num').style.transform=`scale(${1+.035*Math.exp(-6*(t%1))})`;
  const o=1-C((t-T0+.6)/.3);el('t1').style.opacity=o;el('t2').style.opacity=o;el('logo').style.opacity=Math.max(o,C((t-TE-.2)/.4));
  S.forEach((x,i)=>{const l=t-T0-i*D,n=E(l/.4),out=1-C((l-(D-.2))/.2);x.style.opacity=l<0?0:n*out;x.style.transform=`translateX(${(1-n)*70}px)`;x.querySelector('.ph').style.transform=`scale(${1.12-.08*C(l/D)})`});
+ // pull back from a close-up to the whole niche collection
+ const m=E((t-TM)/.5)*(1-C((t-TE+.25)/.25)),z=E((t-TM)/1.3);el('more').style.opacity=t<TM?0:m;el('grid').style.transform=`scale(${mix(1.7,1,z)})`;
+ G.forEach((x,i)=>{const r=Math.hypot(i%4-1.5,Math.floor(i/4)-1.5);x.style.opacity=E((t-TM-.12*r)/.5)});
+ el('m1').style.opacity=el('m2').style.opacity=E((t-TM-.75)/.4);
  const e=E((t-TE)/.6);el('end').style.opacity=e;el('end').style.transform=`translateY(${(1-e)*30}px)`};
 setT(0);
 </script></body></html>
