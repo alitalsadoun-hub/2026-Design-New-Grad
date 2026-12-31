@@ -1,7 +1,7 @@
 /* ---- dashboard prototype: promotions · orders · brands ---- */
 let adTab='promos',editing=null;
 const allP=()=>(typeof SERVER!=='undefined'&&SERVER&&ADM.products)||PRODUCTS;
-const TYPES={percent:'Percentage off',amount_cart:'Fixed amount off the cart',free_delivery:'Free delivery',bxgy:'Buy X, get Y at a discount',bundle:'Bundle price (any N for a fixed price)',tiered:'Spend more, save more',gift:'Free gift with purchase'};
+const TYPES={percent:'Percentage off',amount_cart:'Fixed amount off the cart',free_delivery:'Free delivery',bxgy:'Buy X, get Y at a discount',bundle:'Bundle price (any N for a fixed price)',package:'Ready-made sets at a fixed price',tiered:'Spend more, save more',gift:'Free gift with purchase'};
 const scopeLabel=s=>!s||s.type==='all'?'all products':s.type==='brand'?'brand: '+(BRANDS[s.value]||{}).name:s.type==='collection'?s.value+' collection':'product: '+((allP()[s.value]||{}).name||s.value);
 function describe(r){const sc=scopeLabel(r.scope);switch(r.type){
  case'percent':return `${r.pct}% off ${sc}${r.minSpend?` · min spend ${r.minSpend} JOD`:''}${r.requires&&r.requires.length?' · only when the cart has a perfume':''}${r.quiet?' · shown only in the cart':''}`;
@@ -9,6 +9,7 @@ function describe(r){const sc=scopeLabel(r.scope);switch(r.type){
  case'free_delivery':return `Delivery free${r.minSpend?` over ${r.minSpend} JOD`:' on every order'}`;
  case'bxgy':return `Buy ${r.buyQty} get ${r.getQty} at ${r.pct===100?'100% (free)':r.pct+'% off'} · ${sc}${r.repeat?' · repeats':''}`;
  case'bundle':return `Any ${r.qty} for ${r.price} JOD · ${sc}${r.repeat?' · repeats':''}`;
+ case'package':return `Each ready-made set (Packages tab) for ${r.price} JOD · ${sc}`;
  case'tiered':return `Spend ${r.tiers.map(x=>x.min+'→'+x.pct+'%').join(', ')} · ${sc}`;
  case'gift':return `Free ${(allP()[r.giftId]||{}).name||'gift'} over ${r.minSpend} JOD`}return''}
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -46,6 +47,7 @@ function formHtml(){const r=editing,sc=r.scope||{type:'all'};
  if(r.type==='free_delivery')typeFields=f('Minimum spend (JOD, blank = always free)','minSpend',r.minSpend,'number');
  if(r.type==='bxgy')typeFields=f('Customer buys (qty)','buyQty',r.buyQty,'number')+f('Gets (qty)','getQty',r.getQty,'number')+f('Discount on those (%, 100 = free)','pct',r.pct,'number')+`<div class="chk"><input type="checkbox" name="repeat" ${r.repeat?'checked':''}> Repeat for every set in the cart</div>`;
  if(r.type==='bundle')typeFields=f('Items in the bundle','qty',r.qty,'number')+f('Bundle price (JOD)','price',r.price,'number')+`<div class="chk"><input type="checkbox" name="repeat" ${r.repeat?'checked':''}> Repeat for every set in the cart</div>`;
+ if(r.type==='package')typeFields=f('Price of each set (JOD)','price',r.price,'number');
  if(r.type==='tiered')typeFields=`<div class="full">${f('Tiers — "spend:percent", comma separated','tiers',(r.tiers||[]).map(x=>x.min+':'+x.pct).join(', '),'text','80:5, 120:10')}</div>`;
  if(r.type==='gift')typeFields=f('Minimum spend (JOD)','minSpend',r.minSpend,'number')+`<div><label>Gift product</label>${sel('giftId',Object.values(allP()).map(p=>[p.id,p.name]),r.giftId)}</div>`;
  const noScope=['free_delivery','amount_cart','gift'].includes(r.type);
@@ -74,7 +76,7 @@ function bindPromos(){
   const st=d.get('scopeType');r.scope=st&&st!=='all'?{type:st,value:d.get('scopeValue')||(scopeVals(st)[0]||[])[0]}:{type:'all'};
   ['pct','minSpend','amount','buyQty','getQty','qty','price'].forEach(k=>{if(d.has(k))r[k]=n(k)});if(fm.repeat)r.repeat=fm.repeat.checked;if(d.has('giftId'))r.giftId=d.get('giftId');
   if(d.has('tiers'))r.tiers=d.get('tiers').split(',').map(s=>s.trim().split(':').map(Number)).filter(a=>a[0]>0&&a[1]>0).map(a=>({min:a[0],pct:a[1]}));return r};
- fm.type.onchange=()=>{const r=reread();const defaults={percent:{pct:10},amount_cart:{amount:5,minSpend:40},free_delivery:{minSpend:60},bxgy:{buyQty:1,getQty:1,pct:50,repeat:true},bundle:{qty:2,price:40,repeat:true},tiered:{tiers:[{min:80,pct:5},{min:120,pct:10}]},gift:{minSpend:100,giftId:'83'}};editing={...r,...defaults[r.type]};renderAdmin()};
+ fm.type.onchange=()=>{const r=reread();const defaults={percent:{pct:10},amount_cart:{amount:5,minSpend:40},free_delivery:{minSpend:60},bxgy:{buyQty:1,getQty:1,pct:50,repeat:true},bundle:{qty:2,price:40,repeat:true},package:{price:60},tiered:{tiers:[{min:80,pct:5},{min:120,pct:10}]},gift:{minSpend:100,giftId:'83'}};editing={...r,...defaults[r.type]};renderAdmin()};
  if(fm.scopeType)fm.scopeType.onchange=()=>{const r=reread();editing=r;renderAdmin()};
  $('#cancelp').onclick=()=>{editing=null;renderAdmin()};
  fm.onsubmit=e=>{e.preventDefault();const r=reread();if(!r.name){fm.name.focus();return}delete r._new;const i=RULES.findIndex(x=>x.id===r.id);if(i>=0)RULES[i]=r;else RULES.push(r);saveRules();editing=null;renderAdmin()}}

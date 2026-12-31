@@ -451,7 +451,7 @@ const used=()=>SERVER?SERVER_USES:store.get('uses',{});
 const pn=id=>(PRODUCTS[id]||{}).name||NAMEC[id]||id;
 let COUPON=null;
 const nPerf=()=>Delivery.perfumes(cart,PRODUCTS);
-const quote=()=>PromoEngine.price(cart,{products:PRODUCTS,rules:COUPON?RULES.concat([COUPON]):RULES,code,deliveryFee:Delivery.fee(DELIV,isAmman(),nPerf()),used:used()});
+const quote=()=>PromoEngine.price(cart,{products:PRODUCTS,packages:PACKAGES,rules:COUPON?RULES.concat([COUPON]):RULES,code,deliveryFee:Delivery.fee(DELIV,isAmman(),nPerf()),used:used()});
 function applyLang(){const d=T[lang];store.set('lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(d[k]!==undefined)e.textContent=fee$(d[k])});
  document.querySelectorAll('[data-i18n-html]').forEach(e=>{e.innerHTML=d[e.dataset.i18nHtml]});
@@ -517,7 +517,7 @@ function renderOffers(){const rs=autoRules(),sec=$('#pk');sec.hidden=!rs.length;
 
 /* ---- packages: ready-made sets of 3 (price comes from the same promotions engine, so "any 3 Selective for 50 JOD" just applies) ---- */
 let PACKAGES=[];
-function pkgQuote(pk){const c={};pk.items.forEach(id=>c[id]=1);const q=PromoEngine.price(c,{products:PRODUCTS,rules:RULES,code:'',deliveryFee:0,used:used()});return{sub:q.subtotal,pay:Math.round((q.subtotal-q.discount)*100)/100}}
+function pkgQuote(pk){const c={};pk.items.forEach(id=>c[id]=1);const q=PromoEngine.price(c,{products:PRODUCTS,packages:PACKAGES,rules:RULES,code:'',deliveryFee:0,used:used()});return{sub:q.subtotal,pay:Math.round((q.subtotal-q.discount)*100)/100}}
 function renderPackages(){const sec=$('#packages');if(!sec)return;const list=PACKAGES.filter(pk=>pk.items.every(id=>PRODUCTS[id]&&!soldOut(PRODUCTS[id])));sec.hidden=!list.length;
  ['#navPkg','#mnavPkg','#catPkg','#heroPkg'].forEach(i=>{const e=$(i);if(e)e.hidden=!list.length});syncCats();if(!list.length)return;
  const ar=lang==='ar',qs=list.map(pkgQuote),pays=qs.map(x=>x.pay),same=pays.every(x=>x===pays[0]);

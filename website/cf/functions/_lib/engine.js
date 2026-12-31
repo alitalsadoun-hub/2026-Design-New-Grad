@@ -7,6 +7,7 @@
  *   free_delivery  minSpend               delivery fee waived
  *   bxgy           buyQty, getQty, pct, repeat   buy N, get M of the cheapest at pct% off (100 = free)
  *   bundle         qty, price, repeat     any `qty` items in scope for a fixed price
+ *   package        price                 each ready-made set (ctx.packages, all its items in scope) for a fixed price; other mixes keep the normal price
  *   tiered         tiers:[{min,pct}]      spend more, save more
  *   gift           minSpend, giftId       free gift product above a spend
  *   any rule: requires:[scope,...] only when the cart holds a matching item;  quiet:true = not advertised, shown only as an offer inside the cart
@@ -54,6 +55,16 @@
         }
         break;
       }
+      case 'package': {
+        const sets = (st.packages || []).filter(k => k.items && k.items.length && k.items.every(id => st.products[id] && inScope(st.products[id], rule.scope)));
+        // sets can share a perfume, so the order of matching matters: try every starting point and keep the best
+        const match = list => { const free = new Set(units), out = []; list.forEach(k => { for (;;) { const g = k.items.map(id => [...free].find(u => String(u.pid) === String(id))); if (g.some(u => !u)) break; g.forEach(u => free.delete(u)); out.push(g); } }); return out; };
+        const save = m => m.reduce((a, g) => a + Math.max(0, spend(g) - rule.price), 0);
+        let bestM = [];
+        sets.forEach((_, i) => { const l = [...sets.slice(i), ...sets.slice(0, i)]; [l, [l[0], ...l.slice(1).reverse()]].forEach(o => { const m = match(o); if (save(m) > save(bestM)) bestM = m; }); });
+        bestM.forEach(g => { const tot = spend(g); if (tot > rule.price) g.map(u => (tot - rule.price) * rem(u) / tot).forEach((d, i) => take(g[i], d)); });
+        break;
+      }
       case 'tiered': {
         const L = units.filter(sc), t = spend(L), tier = [...rule.tiers].sort((a, b) => b.min - a.min).find(x => t >= x.min);
         if (tier) L.forEach(u => take(u, rem(u) * tier.pct / 100));
@@ -83,7 +94,7 @@
     const units = [];
     Object.entries(cart).forEach(([pid, q]) => { for (let i = 0; i < q; i++) units.push({ pid, price: ctx.products[pid].price, disc: 0 }); });
     const subtotal = r2(units.reduce((a, u) => a + u.price, 0));
-    const st = { units, products: ctx.products, delivery: fee, gifts: [] };
+    const st = { units, products: ctx.products, packages: ctx.packages || [], delivery: fee, gifts: [] };
     const applied = [];
     const eligible = ctx.rules.filter(r => live(r, now, ctx.code, used));
     const couponOk = !!(ctx.code && ctx.rules.some(r => r.code && normCode(r.code) === normCode(ctx.code) && live(r, now, ctx.code, used)));

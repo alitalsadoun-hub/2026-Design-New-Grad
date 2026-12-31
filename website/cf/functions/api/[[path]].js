@@ -92,7 +92,7 @@ async function order(req, env, ctx) {
     return bad('stock', 409, { problems });
   }
   const code = clean(b.code, 40);
-  const q = PromoEngine.price(cart, { products, rules, code, deliveryFee: Delivery.fee(await deliveryCfg(env), c.gov === 'Amman', Delivery.perfumes(cart, products)), used: usesMap(rules) });
+  const q = PromoEngine.price(cart, { products, packages: (await packagesCfg(env)).filter(k => k.active), rules, code, deliveryFee: Delivery.fee(await deliveryCfg(env), c.gov === 'Amman', Delivery.perfumes(cart, products)), used: usesMap(rules) });
   // gifts must also be in stock
   for (const g of q.gifts) if (!products[g]) return bad('gift', 409, { problems: [{ pid: g, reason: 'gone' }] });
   const no = 'SC-' + (10000 + Math.floor(Math.random() * 89999));
