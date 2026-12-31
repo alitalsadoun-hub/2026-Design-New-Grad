@@ -1,5 +1,5 @@
 // New Year 2027 prices, as asked by the owner (not before 1 Jan 2027, 00:00 Amman):
-//   niche 45 JOD, selective 25 JOD, no niche pop-up, no "3 Selective for 50", free delivery ONLY with promo code 2027 and at least one niche/selective perfume in the cart.
+//   niche 45 JOD (the regular price stays struck through next to it), selective 25 JOD, no niche pop-up, no "3 Selective for 50", free delivery ONLY with promo code 2027 and at least one niche/selective perfume in the cart.
 // usage: node newyear2027.js            -> shows the current live values and the plan, changes nothing
 //        node newyear2027.js --apply    -> saves a backup file, then applies   (add --local for the local test database)
 // Live mode goes through the Cloudflare REST API; the environment adds the Authorization header (same as deploy.js).
@@ -24,7 +24,7 @@ if (!LOCAL && Date.now() < Date.parse('2027-01-01T00:00:00+03:00')) { console.lo
 const f = `/tmp/scentro_before_${Date.now()}.json`; fs.writeFileSync(f, JSON.stringify(before, null, 1)); console.log('backup:', f);
 const q = v => "'" + String(v).replace(/'/g, "''") + "'";
 sql([
-  `UPDATE products SET price=45,was=NULL WHERE ${COL}='niche'`,
+  `UPDATE products SET price=45 WHERE ${COL}='niche'`,
   `UPDATE products SET price=25 WHERE ${COL}='selective'`,
   "UPDATE rules SET data=json_set(data,'$.active',json('false')) WHERE id='sel3for2'",
   `INSERT OR REPLACE INTO rules(id,data,uses,pos) VALUES(${q(RULE.id)},${q(JSON.stringify(RULE))},0,(SELECT COALESCE(MAX(pos),0)+1 FROM rules))`,

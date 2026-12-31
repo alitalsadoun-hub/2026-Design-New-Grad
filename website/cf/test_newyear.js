@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const BASE=process.env.BASE||'http://localhost:8788',LIVE=!!process.env.LIVE,OUT=process.env.OUT||'shots';require('fs').mkdirSync(OUT,{recursive:true});
 (async()=>{let fail=0;const A=(n,c,x='')=>{if(!c)fail++;console.log(c?'ok  ':'FAIL',n,c?'':x)};const get=p=>fetch(BASE+p).then(async r=>({s:r.status,d:await r.json().catch(()=>({}))}));
  const s=(await get('/api/store')).d,P=Object.values(s.products),of=c=>P.filter(p=>p.collection===c),n=of('niche')[0].id,l=of('selective')[0].id,m=of('mist')[0].id;
- A('every niche 45, no old price',of('niche').every(p=>p.price===45&&!p.was));A('every selective 25',of('selective').every(p=>p.price===25));
+ A('every niche 45, with its higher regular price',of('niche').every(p=>p.price===45&&p.was>45));A('every selective 25',of('selective').every(p=>p.price===25));
  A('no 3-for-50, no automatic free delivery, code not in public offers',!s.rules.some(r=>r.id==='sel3for2'||r.type==='free_delivery'||r.code));A('greeting on, with the code',s.popup.on&&s.popup.kind==='greet'&&s.popup.code==='2027'&&s.popup.end>='2027-01-07',JSON.stringify(s.popup));
  for(const c of ['2027','٢٠٢٧',' 2027 '])A('code accepted: '+JSON.stringify(c),(await get('/api/coupon?code='+encodeURIComponent(c))).d.ok);A('wrong code refused',!(await get('/api/coupon?code=2026')).d.ok);
  // ready-made sets: 60 each, any other mix of 3 stays 75
