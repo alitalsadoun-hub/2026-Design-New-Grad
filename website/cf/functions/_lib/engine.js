@@ -14,11 +14,13 @@
 (function (root) {
   const r2 = n => Math.round(n * 100) / 100;
   const inScope = (p, s) => !s || s.type === 'all' || (s.type === 'brand' && p.brand === s.value) || (s.type === 'collection' && p.collection === s.value) || (s.type === 'product' && String(p.id) === String(s.value));
+  // codes compare without case, spaces or Arabic digits (٢٠٢٧ = 2027)
+  const normCode = c => String(c == null ? '' : c).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[\s\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').toUpperCase();
   const live = (rule, now, code, used) => {
     if (!rule.active) return false;
     if (rule.start && now < new Date(rule.start)) return false;
     if (rule.end && now > new Date(rule.end + 'T23:59:59')) return false;
-    if (rule.code && (!code || code.trim().toUpperCase() !== rule.code.trim().toUpperCase())) return false;
+    if (rule.code && (!code || normCode(code) !== normCode(rule.code))) return false;
     if (rule.maxUses && (used[rule.id] || 0) >= rule.maxUses) return false;
     return true;
   };
@@ -84,7 +86,7 @@
     const st = { units, products: ctx.products, delivery: fee, gifts: [] };
     const applied = [];
     const eligible = ctx.rules.filter(r => live(r, now, ctx.code, used));
-    const couponOk = !!(ctx.code && ctx.rules.some(r => r.code && r.code.trim().toUpperCase() === ctx.code.trim().toUpperCase() && live(r, now, ctx.code, used)));
+    const couponOk = !!(ctx.code && ctx.rules.some(r => r.code && normCode(r.code) === normCode(ctx.code) && live(r, now, ctx.code, used)));
     // 1) exclusive rules: only the single most generous one applies
     const excl = eligible.filter(r => !r.stackable && r.type !== 'free_delivery' && r.type !== 'gift');
     let best = null;
@@ -100,9 +102,10 @@
     });
     const lines = Object.entries(cart).map(([pid, q]) => { const mine = units.filter(u => u.pid === pid); const d = r2(mine.reduce((a, u) => a + u.disc, 0)); return { pid, qty: q, unit: ctx.products[pid].price, gross: r2(ctx.products[pid].price * q), discount: d, net: r2(ctx.products[pid].price * q - d) }; });
     const nudges = eligible.concat(ctx.rules.filter(r => r.active && !live(r, now, ctx.code, used) && !r.code && false)).map(r => nudge(r, st, after)).filter(Boolean);
+    const codeUsed = applied.some(a => ctx.rules.some(r => r.id === a.id && r.code)); // false: the code is right but this cart does not meet its condition yet
     const discount = r2(subtotal - after), delivery = Object.keys(cart).length ? st.delivery : 0;
-    return { lines, gifts: st.gifts, applied, subtotal, discount, delivery, deliveryFee: fee, total: r2(after + delivery), nudges, couponOk };
+    return { lines, gifts: st.gifts, applied, subtotal, discount, delivery, deliveryFee: fee, total: r2(after + delivery), nudges, couponOk, codeUsed };
   }
-  const api = { price, inScope, r2 };
+  const api = { price, inScope, r2, normCode };
   if (typeof module !== 'undefined') module.exports = api; else root.PromoEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

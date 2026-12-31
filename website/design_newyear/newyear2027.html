@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600&display=block" rel="stylesheet">
+<style>*{margin:0;box-sizing:border-box}body{width:1080px;height:1080px;background:radial-gradient(circle at 50% 40%,#2b2116 0,#17130F 45%,#0b0908 100%);position:relative;overflow:hidden;color:#E8D08E;text-align:center}
+canvas{position:absolute;inset:0}.f{position:absolute;inset:34px;border:1.5px solid rgba(211,182,109,.55)}.f:after{content:"";position:absolute;inset:9px;border:1px solid rgba(211,182,109,.22)}
+.c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.logo{width:300px;margin-bottom:34px}.y{font-variant-numeric:lining-nums;font-feature-settings:'lnum';font:600 236px/0.95 'Cormorant Garamond';font-variant-numeric:lining-nums;letter-spacing:.03em}
+.y,.a{background:linear-gradient(180deg,#F8EBC0,#D3B66D 55%,#A88439);-webkit-background-clip:text;color:transparent}
+.a{font:700 104px/1.55 Amiri;padding:0 20px;margin-top:6px}.b{font:400 62px/1.5 Amiri;color:#FAF6EE}.l{width:340px;height:2px;margin:26px 0 24px;background:linear-gradient(90deg,transparent,#E3CB8A,transparent)}.e{font:500 38px 'Cormorant Garamond';letter-spacing:.14em;color:#D3B66D}</style>
+<canvas id="k" width="1080" height="1080"></canvas><div class="f"></div>
+<div class="c"><img class="logo" src="../concept_v3/img/logo_light.png"><div class="y">2027</div><div class="a" dir="rtl">كل عام وأنتم بخير</div><div class="b" dir="rtl">زبائننا الكرام</div><div class="l"></div><div class="e">HAPPY NEW YEAR</div></div>
+<script>let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,x=k.getContext('2d');
+function burst(cx,cy,r,n){for(let i=0;i<n;i++){const a=i/n*6.283+R()*.05,l=r*(.72+R()*.28);for(let j=0;j<26;j++){const t=.18+j/26*.82,d=l*t;x.globalAlpha=.75*t*(.4+R()*.6);x.fillStyle=j>22?'#FFF4D0':'#D3B66D';x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d+t*t*r*.09,.7+t*1.5,0,7);x.fill()}}}
+burst(170,190,165,34);burst(915,170,185,38);burst(955,830,120,26);burst(120,850,130,28);
+for(let i=0;i<260;i++){x.globalAlpha=.12+R()*.5;x.fillStyle='#E8D08E';x.beginPath();x.arc(R()*1080,R()*1080,.6+R()*1.8,0,7);x.fill()}</script>

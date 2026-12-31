@@ -38,14 +38,22 @@ async function isAdmin(req, env) {
 }
 
 // ---------- public: store (never contains stock numbers; see _lib/store.js) ----------
-async function store(env) { return json(await storePayload(env)); }
+// Kept 10 seconds at the edge so a rush of visitors does not hit the database once each (orders are always re-checked against the real database).
+async function store(req, env, ctx) {
+  if (env.LOCAL_DEV) return json(await storePayload(env));
+  const cache = caches.default, ck = new Request(new URL(req.url).origin + '/api/store'), hit = await cache.match(ck);
+  const body = hit ? await hit.text() : JSON.stringify(await storePayload(env));
+  if (!hit) ctx.waitUntil(cache.put(ck, new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=10' } })));
+  return new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+}
 
 async function coupon(req, env, url) {
-  const ip = req.headers.get('cf-connecting-ip') || 'x', now = Date.now(), code = clean(url.searchParams.get('code'), 40).toUpperCase();
+  const ip = req.headers.get('cf-connecting-ip') || 'x', now = Date.now(), code = PromoEngine.normCode(clean(url.searchParams.get('code'), 40));
   await env.DB.prepare('DELETE FROM attempts WHERE at<?').bind(now - 15 * 60e3).run();
   const n = await env.DB.prepare('SELECT COUNT(*) n FROM attempts WHERE ip=?').bind('c:' + ip).first();
-  if (n.n >= 30) return bad('too_many', 429);
-  const rule = code && (await loadRules(env)).find(r => r.active && r.code && r.code.trim().toUpperCase() === code);
+  const rule = code && (await loadRules(env)).find(r => r.active && r.code && PromoEngine.normCode(r.code) === code);
+  // many phones share one mobile-network IP: typos by others must not block the code we announce to everybody
+  if (n.n >= 30 && !(rule && rule.code === (await getSetting(env, 'popup_code')))) return bad('too_many', 429);
   const okNow = rule && (!rule.start || new Date() >= new Date(rule.start)) && (!rule.end || new Date() <= new Date(rule.end + 'T23:59:59')) && (!rule.maxUses || (rule._uses || 0) < rule.maxUses);
   if (!okNow) { await env.DB.prepare('INSERT INTO attempts(ip,at) VALUES(?,?)').bind('c:' + ip, now).run(); return json({ ok: false }); }
   return json({ ok: true, rule: publicRule(rule) });
@@ -89,7 +97,7 @@ async function order(req, env, ctx) {
   for (const g of q.gifts) if (!products[g]) return bad('gift', 409, { problems: [{ pid: g, reason: 'gone' }] });
   const no = 'SC-' + (10000 + Math.floor(Math.random() * 89999));
   const at = new Date().toISOString();
-  const data = { customer: { name, phone: '962' + ph, gov, address, note }, lines: q.lines.map(l => ({ pid: l.pid, name: products[l.pid].name, kind: products[l.pid].collection, orig: (products[l.pid].insp && products[l.pid].insp.original) || '', qty: l.qty, unit: l.unit, net: l.net })), gifts: q.gifts.map(g => ({ pid: g, name: products[g].name, kind: products[g].collection })), applied: q.applied.map(a => ({ id: a.id, name: a.name, amount: a.amount, type: a.type, delivery: !!a.delivery })), subtotal: q.subtotal, discount: q.discount, delivery: q.delivery, total: q.total, code: q.couponOk ? code : '' };
+  const data = { customer: { name, phone: '962' + ph, gov, address, note }, lines: q.lines.map(l => ({ pid: l.pid, name: products[l.pid].name, kind: products[l.pid].collection, orig: (products[l.pid].insp && products[l.pid].insp.original) || '', qty: l.qty, unit: l.unit, net: l.net })), gifts: q.gifts.map(g => ({ pid: g, name: products[g].name, kind: products[g].collection })), applied: q.applied.map(a => ({ id: a.id, name: a.name, amount: a.amount, type: a.type, delivery: !!a.delivery })), subtotal: q.subtotal, discount: q.discount, delivery: q.delivery, total: q.total, code: q.codeUsed ? PromoEngine.normCode(code) : '' };
   const stmts = [env.DB.prepare('INSERT INTO orders(no,at,status,phone,data) VALUES(?,?,?,?,?)').bind(no, at, 'new', ph, JSON.stringify(data))];
   // atomic stock decrement: refuses to go below zero
   const want = { ...cart }; q.gifts.forEach(g => { want[g] = (want[g] || 0) + 1; });
@@ -244,7 +252,7 @@ async function peekFull(req) { try { const b = await req.clone().json(); return 
 export async function onRequest({ request, env, params, waitUntil }) {
   const path = (Array.isArray(params.path) ? params.path : [params.path]).join('/'), m = request.method;
   try {
-    if (path === 'store' && m === 'GET') return await store(env);
+    if (path === 'store' && m === 'GET') return await store(request, env, { waitUntil });
     if (path === 'coupon' && m === 'GET') return await coupon(request, env, new URL(request.url));
     if (path === 'order' && m === 'POST') return await order(request, env, { waitUntil });
     if (path === 'track' && m === 'POST') { try { await trackEvents(request, env); } catch {} return new Response(null, { status: 204 }); } // anonymous counters; never fails the page
