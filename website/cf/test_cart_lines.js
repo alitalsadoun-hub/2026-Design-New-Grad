@@ -5,6 +5,7 @@ await Promise.all([['ar',390,844],['en',360,640]].map(async([lg,w,h])=>{const c=
 await c.addInitScript(()=>{localStorage.setItem('scentro_owner','1');const d=new Date();localStorage.setItem('scentro_welcome',JSON.stringify(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')))});
 const p=await c.newPage();p.on('pageerror',e=>A(lg+' pageerror',false,e.message));await p.route('**/api/stat*',r=>r.abort());
 if(!LIVE)await p.route(u=>u.href==='https://scentrojo.com/'||u.href.startsWith('https://scentrojo.com/#'),r=>r.fulfill({body:html,contentType:'text/html; charset=utf-8'}));
+if(!LIVE&&process.argv[4])await p.route('**/api/store*',r=>r.fulfill({body:fs.readFileSync(process.argv[4],'utf8'),contentType:'application/json'}));
 await p.goto('https://scentrojo.com/#'+lg,{waitUntil:'load'});await p.waitForTimeout(1200);
 const cart=(ids,z='amman')=>p.evaluate(([ids,z])=>{cart={};ids.forEach(i=>cart[i]=1);setZone(z);code='';COUPON=null;couponMsg='';step='cart';renderDrawer();openDrawer()},[ids,z]).then(()=>p.waitForTimeout(450));
 const tot=()=>p.evaluate(()=>{const q=quote();return [q.total,q.delivery]}).then(String),has=s=>p.locator(s).count();
@@ -16,7 +17,11 @@ await p.click('[data-setadd]');await p.waitForTimeout(300);A(lg+' set 60+3',awai
 await p.click('#codeadd');await p.waitForSelector('.cmsg.ok',{timeout:8000});A(lg+' one tap: 60 free delivery',await tot()==='60,0',await tot());A(lg+' code line gone',await has('#codeadd')===0);await p.waitForTimeout(3500);await p.screenshot({path:`/tmp/c2_${lg}.png`});
 await cart(['34','45'],'out');const o=await tot();await p.click('#codeadd');await p.waitForSelector('.cmsg.ok');A(lg+' outside Amman free',await tot()==='50,0',o+' '+await tot());
 await cart(['34']);A(lg+' one perfume: code line only',await has('.setn')===0&&await has('#codeadd')===1);await cart(['82']);A(lg+' mist only: neither',await has('.setn')===0&&await has('#codeadd')===0);
-await cart(['34','45','40']);A(lg+' full set: no set line',await has('.setn')===0);await cart(['19','5']);A(lg+' two niche: no set line',await has('.setn')===0);
-await cart(['33','29','35','78']);A(lg+' full set + other',await has('.setn')===0);
+await cart(['34','45','40']);A(lg+' full set: no line',await has('.setn')===0);await cart(['19','5']);A(lg+' two niche: no line',await has('.setn')===0);await cart(['34','19']);A(lg+' one selective + one niche: no line',await has('.setn')===0);
+const due=async(c,want)=>{await p.evaluate(c=>{cart=c;code='';COUPON=null;couponMsg='';setZone('amman');step='cart';renderDrawer()},c);const g=await p.evaluate(()=>{const q=quote();return q.subtotal-q.discount});A(lg+' '+JSON.stringify(c)+' = '+want,Math.abs(g-want)<.01,g)};
+await due({78:1},25);await due({78:1,71:1},50);await due({78:1,71:1,34:1},60);await due({78:3},60);await due({34:1,45:1,40:1,78:1},85);await due({34:1,45:1,40:1,78:1,71:1},110);await due({34:1,45:1,40:1,78:1,71:1,77:1},120);await due({27:6},120);await due({19:1,5:1,15:1},95);await due({9:1,12:1,26:1},135);await due({78:1,71:1,19:1},95);await due({78:1,71:1,34:1,19:1,5:1,15:1},155);await due({78:1,71:1,34:1,82:1},65);
+await cart(['78','71']);A(lg+' any two selective: choose line',await has('.setn')===1&&await has('.setn .btn[data-setpick]')===1,await p.locator('.setn').innerText().catch(()=>''));await p.screenshot({path:`/tmp/c3_${lg}.png`});
+await p.click('.setn [data-setpick]');await p.waitForTimeout(1500);A(lg+' choose opens Selective only',await p.evaluate(()=>colV==='selective'&&!document.querySelector('#drawer').classList.contains('on')&&Math.abs(document.querySelector('#shop').getBoundingClientRect().top)<250),await p.evaluate(()=>location.hash+' '+document.querySelector('#shop').getBoundingClientRect().top));await p.screenshot({path:`/tmp/c4_${lg}.png`});
+await cart(['34','45']);A(lg+' set pair also lets them choose another',await has('.setn .lk')===1);
 A(lg+' no sideways scroll',await p.evaluate(()=>document.querySelector('#dbody').scrollWidth<=document.querySelector('#dbody').clientWidth+1))}));
 await b.close();console.log('fails',fail)})()
